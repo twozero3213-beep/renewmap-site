@@ -4,6 +4,7 @@
   const R = window.Redev, D = window.RenewDocgen;
   const $ = (id) => document.getElementById(id);
   const DATA = "../data/";
+  const exampleMode = new URLSearchParams(location.search).get("example") === "1";
   const getJson = (p) => fetch(DATA + p).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((j) => window.RenewCellPack.unpack(j));
   // 실패해도 계산은 쓸 수 있다. 문서 만들기에서 양식이 없다는 오류로 알린다(app.js와 같음)
   const templates = getJson("report_templates.json").then((t) => D.setTemplates(t)).catch(() => null);
@@ -31,16 +32,18 @@
     const fill = (sel, items, pick) => sel.replaceChildren(...items.map(([v, t]) => { const o = new Option(t, v); o.selected = v === pick; return o; }));
     const showDongs = (gu, pick) => { fill($("dong"), gus.find((s) => s.code === gu).dongs.map((d) => [d.code, `${d.name} (건물 ${d.count.toLocaleString("ko-KR")}동)`]), pick); syncWhere(); };
     // 2026-11-13: 연도별 건물 나이·동 페이지에서 ?bjd=법정동코드로 오면 그 구·동을 고른 채 연다(11-13 3차: 어디서 와도 동이 이어지지 않음)
-    const want = new URLSearchParams(location.search).get("bjd");
+    const want = exampleMode ? null : new URLSearchParams(location.search).get("bjd");
     const from = want && gus.find((s) => s.dongs.some((d) => d.code === want));
     fill($("gu"), gus.map((s) => [s.code, s.name]), from ? from.code : "26350");
     showDongs(from ? from.code : "26350", from ? want : $("dong").value);
         guPick = { gus, showDongs };
     $("gu").addEventListener("change", () => { showDongs($("gu").value); centreDraw(); });
-    restoreDraft(gus, showDongs);
-    let back = null;
-    try { back = JSON.parse(sessionStorage.getItem(LAST_KEY) || "null"); } catch (err) { back = null; }
-    if (back && back.list && back.list === $("list").value && back.dong === $("dong").value) $("f").requestSubmit();
+    if (!exampleMode) {
+      restoreDraft(gus, showDongs);
+      let back = null;
+      try { back = JSON.parse(sessionStorage.getItem(LAST_KEY) || "null"); } catch (err) { back = null; }
+      if (back && back.list && back.list === $("list").value && back.dong === $("dong").value) $("f").requestSubmit();
+    }
     const n = gus.reduce((s, g) => s + g.dongs.length, 0);
     $("coverage").textContent = `건물별 계산은 지금 부산 ${gus.length}개 구·군 ${n}개 법정동에서만 됩니다. 다른 시·도는 건물 자료 공개 조건을 확인한 뒤 엽니다.`;
   }).catch(() => {});
@@ -102,7 +105,7 @@
   const TODO_KEY = "renewmap-redev-todo", LAST_KEY = "renewmap-redev-last";
   const WIDE = () => !!(window.matchMedia && matchMedia("(min-width: 1024px)").matches);
   // area.dataset.src = "drawn": 면적 칸을 그린 구역에서 채웠다(사람이 고치면 지운다). 결과에 '입력값'이 아니라 '그린 구역에서 계산'으로 적는다
-  const saveDraft = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ gu: $("gu").value, dong: $("dong").value, list: $("list").value, area: $("area").value, areaSrc: $("area").dataset.src || "" })); } catch (e) { /* 저장을 막은 브라우저는 이어 쓰기만 안 된다 */ } };
+  const saveDraft = () => { if (exampleMode) return; try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ gu: $("gu").value, dong: $("dong").value, list: $("list").value, area: $("area").value, areaSrc: $("area").dataset.src || "" })); } catch (e) { /* 저장을 막은 브라우저는 이어 쓰기만 안 된다 */ } };
   function restoreDraft(gus, showDongs) {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { d = null; }
@@ -167,13 +170,41 @@
   $("list").addEventListener("input", () => { clearTimeout(pickWait); pickWait = setTimeout(() => pickDong().then(syncWhere), 400); });
 
   // 예시 주소 넣기: 홈 근거표 조각과 같은 반여동 주소 60개(data/proof_sample.json의 input, backend/scripts/export_proof_sample.py)로 바로 계산한다
-  $("example").addEventListener("click", async () => {
+  let proofSample = null;
+  async function loadExample() {
+    $("f").hidden = true;
+    $("savePlan").hidden = true;
+    $("proofNotice").append($("msg"));
+    $("proofNotice").hidden = false;
     let sample;
     try { sample = await getJson("proof_sample.json"); } catch (err) { return say("예시 주소를 열지 못했습니다.\n인터넷 연결을 확인해 주세요.", true); }
+    if (!Array.isArray(sample?.input) || !sample.input.length || !sample.input.every(address => typeof address === "string")) {
+      return say("예시 주소 자료를 읽지 못했습니다.", true);
+    }
+    proofSample = sample;
     $("list").value = sample.input.join("\n");
-    $("area").value = ""; delete $("area").dataset.src;
     $("f").requestSubmit();
-  });
+  }
+
+  function showProofCheck(res, m, file, bad) {
+    const expected = proofSample.summary, src = proofSample.source, missing = proofSample.missing;
+    const note = $("proofCheck");
+    if (!src?.reference_date || !src?.retrieved_at || !Array.isArray(expected?.aging_lines) || expected.aging_lines.length !== 3 || !Array.isArray(missing?.items)) {
+      note.textContent = "공개 예시의 기준일이나 집계 자료를 읽지 못해 대조를 보류했습니다.";
+    } else if (src.reference_date !== file.hub_reference_date || src.retrieved_at !== file.retrieved_at) {
+      note.textContent = src.reference_date === file.hub_reference_date
+        ? "대장 자료의 조회 시점이 달라 공개 예시와 대조를 보류했습니다."
+        : `대장 기준일이 달라 공개 예시와 대조를 보류했습니다. 예시 기준일 ${src.reference_date} · 이번 계산 기준일 ${file.hub_reference_date || "확인 필요"}.`;
+    } else {
+      const lines = R.agingLines(res, file);
+      const same = expected.buildings === res.n && expected.aging_lines.every((line, i) => line === lines[i])
+        && !bad.length && !m.otherDong.length && missing.count === m.missing.length && missing.items.length === m.missing.length
+        && missing.items.every((item, i) => item?.address === m.missing[i] && item.reason === R.MISS_WHY.missing);
+      note.textContent = same ? "홈의 공개 예시와 건물 수·노후 비율·못 찾은 주소 목록이 일치합니다."
+        : "홈의 공개 예시와 집계 또는 못 찾은 주소 목록에 차이가 있습니다.";
+    }
+    note.hidden = false;
+  }
 
   // 파일은 이 기기에서만 읽는다. 한국어 엑셀 CSV는 EUC-KR이 많아 UTF-8로 깨지면 다시 읽는다
   $("listFile").addEventListener("change", async () => {
@@ -367,9 +398,10 @@
     e.preventDefault();
     if (document.documentElement.dataset.fieldStale === 'true') return say("새 판으로 연 뒤 다시 계산해 주세요.", true);
     const request = ++calculation;
+    if (exampleMode) $("proofCheck").hidden = true;
     last = null; $("out").hidden = true;
     const list = $("list").value;
-    const lookupParcel = $("parcelLookup")?.checked;
+    const lookupParcel = !exampleMode && $("parcelLookup")?.checked;
     saveDraft();
     const p = R.parseList(list);
         if (!p.items.length) return say("주소(번지)를 한 줄에 하나씩 넣어 주세요.", true);
@@ -444,11 +476,14 @@
       }
       return li;
     }));
-    renderTodo(res);
+    if (!exampleMode) renderTodo(res);
     showDongDecline(file);
     $("out").hidden = false;
+    if (proofSample) showProofCheck(res, m, file, p.bad);
     // 현장 기록에 다녀와 뒤로 오면 결과가 닫혀 3,500줄을 다시 넣어야 했다(M24) → 이 탭 안에서만 마지막 계산 입력을 기억해 다시 센다
-    try { sessionStorage.setItem(LAST_KEY, JSON.stringify({ dong: $("dong").value, list: $("list").value })); } catch (err) { /* 막힌 브라우저는 다시 계산하면 된다 */ }
+    if (!exampleMode) {
+      try { sessionStorage.setItem(LAST_KEY, JSON.stringify({ dong: $("dong").value, list: $("list").value })); } catch (err) { /* 막힌 브라우저는 다시 계산하면 된다 */ }
+    }
     // 실제 결과가 생기면 견본 그림은 뺀다(휴대폰에서 결과 위를 가림). 제목으로 초점·스크롤을 옮겨 위 두 줄 답부터 읽게 한다
     document.querySelector(".redev-sample").hidden = true;
     $("outTitle").focus({ preventScroll: true });
@@ -569,7 +604,7 @@
     }
   }
   $("savePlan").addEventListener("click", () => {
-    if (!last) return;
+    if (exampleMode || !last) return;
     const { list, dong, ref, district } = last.planInput;
     if (list !== $("list").value || dong !== $("dong").value || ref !== $("ref").value || district !== $("district").checked) {
       say("주소 목록이나 계산 조건이 바뀌었습니다.\n다시 계산한 뒤 저장해 주세요.", true);
@@ -584,14 +619,14 @@
     planSay(`${name}으로 저장했어요.`);
     renderPlans().then(() => $("plans").scrollIntoView({ block: "start" }));
   });
-  renderPlans();
+  if (!exampleMode) renderPlans();
 
   const assertCurrent = (res) => {
     if (!last || last.res !== res || document.documentElement.dataset.fieldStale === 'true') throw new Error("계산 결과가 바뀌었습니다. 새 판으로 연 뒤 다시 계산해 주세요.");
   };
   const applicationArgs = async () => {
     const current = last, day = today(), options = opt();
-    const records = window.FieldStore ? await window.FieldStore.records() : [];
+    const records = !exampleMode && window.FieldStore ? await window.FieldStore.records() : [];
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(current.file)));
     const dataHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
     assertCurrent(current.res);
@@ -648,6 +683,5 @@
     $("sampleClose").addEventListener("click", () => zoom.close());
     zoom.addEventListener("close", () => { if (opener) opener.focus(); });
   }
-  // 13 H4: 홈 '반여동 예시 결과 보기'(index.html → redev.html?example=1)는 예시 주소 넣기를 눌러 계산한 결과까지 연다. 홈 링크는 nofollow(검색 로봇이 계산을 돌리지 않게)
-  if (new URLSearchParams(location.search).get("example") === "1") $("example").click();
+  if (exampleMode) loadExample();
 })();

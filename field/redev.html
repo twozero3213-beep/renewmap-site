@@ -46,11 +46,16 @@
     </details>
   </div>
 
+  <aside id="proofNotice" class="card" aria-labelledby="proofNoticeTitle" hidden>
+    <h2 id="proofNoticeTitle">반여동 공개 예시</h2>
+    <p>이 화면의 계산은 공개 예시 주소로만 진행합니다.</p>
+    <a class="btn ghost" href="redev.html">내 대상지 계산으로 돌아가기</a>
+  </aside>
   <form id="f" class="card" novalidate>
     <!-- 2026-11-22 r19: 첫 상품의 입구라 주소 칸을 맨 위에. 동 이름을 앞에 적으면 구·동을 자동으로 고른다(redev-app.js pickDong). 예시 한 번으로 결과까지 -->
     <label for="list">주소 목록(번지) <small>(한 줄에 하나. 예: 반여동 1291 · 필지 고유번호 19자리도 됩니다)</small></label>
     <textarea id="list" rows="5" placeholder="반여동 1291&#10;반여동 1292-3&#10;동 이름을 앞에 적으면 구·동을 자동으로 고릅니다&#10;엑셀에서 번지 열을 머리와 함께 복사해도 됩니다"></textarea>
-    <button type="button" class="ghost fr-example" id="example">예시 주소 넣기(반여동 60개)</button>
+    <a class="btn ghost fr-example" id="example" href="?example=1">반여동 공개 예시 보기</a>
     <!-- 13 H5: 동 이름을 앞에 적으면 구·동을 자동으로 고르므로(redev-app.js pickDong) 두 칸은 접고, 머리에 지금 고른 곳을 보인다(syncWhere) -->
     <details class="rm-disclosure fr-where" id="where">
       <summary>구·군과 동: <span id="whereNow">해운대구 반여동</span></summary>
@@ -125,6 +130,7 @@
   <section id="out" class="card" aria-labelledby="outTitle" hidden>
     <h2 id="outTitle" tabindex="-1">계산 결과</h2>
     <!-- 2026-11-22 r19: 첫 상품('대상지 근거표')의 답을 맨 위 한 덩어리로(redev.js leadHTML): 찾은 건물·20년 넘은 비율 두 값·구청이 확인할 칸·못 찾은 주소 -->
+    <p id="proofCheck" class="hint" role="status" hidden></p>
     <div id="outLead" class="rd-lead"></div>
     <!-- 13 H6: 홈이 보여 준 근거표와 같은 칸의 건물별 표(redev.js btableHTML). 10줄 넘으면 처음 10줄과 '전체 n동 보기'. 채운 단추는 이 표 받기 -->
     <h3 class="nv-h">건물별 표</h3>
@@ -213,6 +219,6 @@
 <script src="parcel-ref.js"></script>
 <script src="redev.js?v=20261128-audit4"></script>
 <script src="vworld-key.js"></script>
-<script src="redev-app.js?v=20261127-r56-consult"></script>
+<script src="redev-app.js?v=20261128-r100-2"></script>
 </body>
 </html>
