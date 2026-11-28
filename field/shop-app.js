@@ -23,6 +23,7 @@
     $("dongHead").textContent = gn ? "법정동·읍면" : "법정동";
     $("src").textContent = `출처: ${doc.source} · ${doc.license} · 방법: ${doc.method}` + (doc.differs_from_busan ? ` · 부산과 다른 점: ${doc.differs_from_busan}` : "");
     $("sampleView").value = "all";
+    $("benchPick").value = "";
     drawRows();
     $("out").hidden = false;
     $("csv").disabled = false;
@@ -36,6 +37,11 @@
       ? S.KINDS.some((k) => !o[k])
       : S.sampleGap(o[scope], doc.min_n));
     $("sampleCount").textContent = `전체 ${n(rows.length)}곳 중 ${n(visible.length)}곳 표시${visible.length ? "" : " · 선택한 조건에 해당하는 곳이 없습니다."}`;
+    const picker = $("benchPick"), selected = picker.value;
+    picker.replaceChildren(new Option("동·읍·면 고르기", ""), ...visible.map((o) => new Option(S.dongText(o), o.dong)));
+    picker.disabled = !visible.length;
+    if (visible.some((o) => o.dong === selected)) picker.value = selected;
+    drawBench();
     $("rows").replaceChildren(...visible.map((o) => {
       const tr = document.createElement("tr");
       const td = (t) => { const c = document.createElement("td"); c.textContent = t ?? ""; return c; };
@@ -45,6 +51,37 @@
         tr.append(td(S.typeText(r, doc.min_n)), td(r ? `${n(r.n_open)}곳 · ${r.open_avg_m ?? "-"}개월` : ""), td(r ? `${n(r.n_closed)}곳 · ${r.closed_avg_m ?? "-"}개월` : ""));
       }
       return tr;
+    }));
+  }
+
+  function drawBench() {
+    if (!last) return;
+    const { doc, gu, rows } = last, chosen = rows.find((o) => o.dong === $("benchPick").value);
+    $("benchDetail").hidden = !chosen;
+    if (!chosen) return;
+    const standard = S.avgName(doc, gu);
+    $("benchTitle").textContent = `${S.dongText(chosen)}의 영업기간과 ${standard}`;
+    const months = (value) => Number.isFinite(value) ? `${n(value)}개월` : "자료 없음";
+    $("benchRows").replaceChildren(...S.KINDS.map((kind) => {
+      const group = document.createElement("div"), h = document.createElement("h4"), list = document.createElement("ul");
+      const row = chosen[kind], avg = S.avgOf(doc, kind, gu);
+      group.dataset.kind = kind;
+      h.textContent = `${doc.kinds[kind].name} · ${S.typeText(row, doc.min_n)}`;
+      list.className = "facts";
+      for (const [phase, label] of [["open", "운영"], ["closed", `최근 ${doc.years}년 폐업`]]) {
+        const m = `${phase}_avg_m`, count = row?.[`n_${phase}`], item = document.createElement("li");
+        const local = Number.isInteger(count) ? `${months(row[m])}(${n(count)}곳)` : months(row?.[m]);
+        item.textContent = `${label} · ${S.dongText(chosen)} ${local} · ${standard} ${months(avg[m])}`;
+        const diff = S.monthDifference(row, avg, doc.min_n, phase);
+        if (diff !== null) {
+          const note = document.createElement("b");
+          note.textContent = diff === 0 ? " · 평균과 같음" : ` · ${n(Math.abs(diff))}개월 ${diff > 0 ? "김" : "짧음"}`;
+          item.append(note);
+        }
+        list.append(item);
+      }
+      group.append(h, list);
+      return group;
     }));
   }
 
@@ -73,6 +110,7 @@
     say("선택한 지역의 자료를 보려면 표 보기를 눌러 주세요.");
   });
   $("sampleView").addEventListener("change", drawRows);
+  $("benchPick").addEventListener("change", drawBench);
   $("csv").addEventListener("click", () => {
     if (!last) return;
     RenewSave.saveFile(`${last.gu}_음식점_상권변화유형_${last.doc.ref_date}.csv`, [S.toCSV(last.doc, last.gu, last.rows)], "text/csv;charset=utf-8");
