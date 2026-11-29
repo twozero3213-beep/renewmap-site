@@ -43,7 +43,9 @@
 .life-handoff-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin-block: 12px; }
 .life-handoff-actions label { width: min(100%, 350px); }
 .life-handoff-actions select { min-height: 48px; }
-.life-handoff :is(h2, h3, button, input, select) { scroll-margin-block-end: 82px; }
+.life-handoff :is(h2, h3, button, input, select, summary) { scroll-margin-block-end: 92px; }
+#lifePreviewFile { overflow-wrap: anywhere; }
+#lifeApplied { margin-block-start: 16px; }
 #lifeHandoffStatus { margin-block: 8px 12px; }
 #lifeHandoffStatus:empty { margin: 0; }
 .life [hidden] { display: none; }

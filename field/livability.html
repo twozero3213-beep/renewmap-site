@@ -17,13 +17,13 @@
   <link rel="stylesheet" href="../pretendard.css">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="livability.css?v=20261129-handoff">
+  <link rel="stylesheet" href="livability.css?v=20261130-return">
   <script src="../site.js?v=20261122-r24" defer></script>
   <script defer src="../vendor/leaflet/leaflet.js"></script>
   <script defer src="record.js?v=20261129-city"></script>
   <script defer src="../save-file.js"></script>
-  <script defer src="livability.js?v=20261129-handoff"></script>
-  <script defer src="livability-app.js?v=20261129-handoff"></script>
+  <script defer src="livability.js?v=20261130-return"></script>
+  <script defer src="livability-app.js?v=20261130-return"></script>
 </head>
 <body class="life">
 <main class="wrap" id="main">
@@ -45,17 +45,31 @@
         <button class="btn" id="lifeExport" type="button" aria-describedby="lifeExportHint" disabled>인계 파일 받기</button>
       </div>
       <div class="life-handoff-actions">
-        <label>받은 인계 파일 열기
-          <input id="lifeFile" type="file" accept=".json,application/json" aria-describedby="lifeExportHint" disabled>
+        <label>받은 인계·완료 결과 파일 열기
+          <input id="lifeFile" type="file" accept=".json,application/json" aria-describedby="lifeFileHint" disabled>
         </label>
       </div>
+      <p class="life-hint" id="lifeFileHint">재확인을 마친 뒤 처음 받은 인계 파일을 다시 열면 완료 결과를 돌려줄 수 있습니다.</p>
       <p class="life-hint" id="lifeExportHint">선택한 장소의 이력과 메모가 파일에 들어갑니다.<br>업무용 경로로 전달하고, 신뢰하는 담당자에게 받은 파일을 열어 주세요.</p>
       <p id="lifeHandoffStatus" role="status" aria-atomic="true"></p>
       <section id="lifePreview" aria-labelledby="lifePreviewTitle" hidden>
         <h3 id="lifePreviewTitle" tabindex="-1">받은 기록 확인</h3>
+        <p class="life-hint" id="lifePreviewFile"></p>
         <ul class="life-handoff-list" id="lifePreviewRows"></ul>
         <button class="btn" id="lifeImport" type="button" disabled>기록 추가</button>
         <button class="btn ghost" id="lifeCancelImport" type="button">선택 취소</button>
+        <div class="life-handoff-actions" id="lifeReturnActions" hidden>
+          <label id="lifeReturnScopeLabel">돌려줄 장소
+            <select id="lifeReturnScope"><option value="">완료 결과 전체</option></select>
+          </label>
+          <button class="btn" id="lifeExportResult" type="button">완료 결과 파일 받기</button>
+        </div>
+      </section>
+      <section id="lifeApplied" aria-labelledby="lifeAppliedTitle" hidden>
+        <h3 id="lifeAppliedTitle" tabindex="-1">반영한 완료 결과</h3>
+        <ul class="life-handoff-list" id="lifeAppliedList"></ul>
+        <button class="btn ghost" id="lifeResidentSummary" type="button" aria-describedby="lifeResidentHint" hidden>주민 안내용 요약 받기</button>
+        <p class="life-hint" id="lifeResidentHint" hidden>공개 장소와 재확인 결과·날짜, 공개자료 출처를 담습니다.</p>
       </section>
     </div>
   </details>
