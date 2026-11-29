@@ -9,7 +9,8 @@
   const localDay = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
   const actionLabels = { ...model.labels, source: "자료 갱신 확인", delayed: "자료 갱신 지연 확인" };
   const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
-  let entries = [];
+  let entries = [], shared = null;
+  const areaTitle = () => shared?.scope || "이 브라우저의 기록";
   inspect.elements.day.value = actions.elements.day.value = localDay();
   reportMonth.value = localDay().slice(0, 7);
   function load() {
@@ -22,9 +23,8 @@
     }
     return saved;
   }
-  function append(entry) {
-    const id = crypto.randomUUID();
-    localStorage.setItem(prefix + id, JSON.stringify({ ...entry, id, saved: new Date().toISOString() }));
+  function withIdentity(entry) {
+    return { ...entry, id: crypto.randomUUID(), saved: new Date().toISOString() };
   }
   function choices(select, options, empty) {
     const value = select.value;
@@ -43,6 +43,7 @@
     const done = rows.filter((row) => row.state === "done").length;
     const delayed = rows.filter((row) => row.delay).length;
     const overdue = rows.filter((row) => row.state !== "done" && row.record.due < cutoff).length;
+    byId("reportScope").textContent = areaTitle();
     byId("reportDate").textContent = valid ? "집계 기준 · " + (month === today.slice(0, 7) ? today : month + " 말") : "";
     byId("summary").textContent = valid
       ? (rows.length ? "대상 " + rows.length + "건 · 완료 " + done + "건 · 미완료 " + (rows.length - done) + "건(기한 경과 " + overdue + "건) · 자료 갱신 지연 " + delayed + "건" : "표시할 점검 기록이 없습니다.")
@@ -70,32 +71,49 @@
     }));
   }
   function refresh() {
-    entries = load();
     const rows = model.collect(entries);
     choices(target, rows.map(({ record, state }) => [record.id, record.area + " " + record.site + " · " + record.day + " · " + model.labels[state]]),
       rows.length ? "점검을 선택해 주세요" : "먼저 점검을 저장해 주세요");
     choices(reportArea, [...new Set(rows.map(({ record }) => record.area))].sort().map((area) => [area, area]), "전체 구·군");
-    actions.querySelector("button").disabled = !rows.length;
+    const writable = !shared || shared.writable;
+    inspect.querySelector("button").disabled = !writable;
+    actions.querySelector("button").disabled = !writable || !rows.length;
     renderReport();
   }
   function submit(form, success, make) {
     const result = byId(form.id + "Status");
-    form.addEventListener("submit", (event) => {
+    let busy = false, pending = null;
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (busy || (shared && !shared.writable)) return;
+      busy = true;
+      const space = shared?.id;
       try {
         const values = Object.fromEntries(new FormData(form));
-        append(make(values));
+        const entry = make(values);
+        if (space) {
+          const signature = JSON.stringify(entry);
+          if (pending?.space !== space || pending.signature !== signature) {
+            pending = { space, signature, row: withIdentity(entry) };
+          }
+          await workspace.append(space, [pending.row]);
+          pending = null;
+        } else {
+          const row = withIdentity(entry);
+          localStorage.setItem(prefix + row.id, JSON.stringify(row));
+          reload();
+        }
+        if (space !== shared?.id) return;
+        result.textContent = success;
+        if (form.elements.note.value === values.note) form.elements.note.value = "";
       } catch (error) {
+        if (space !== shared?.id) return;
         result.textContent = error instanceof DOMException ? "이 브라우저에 기록을 저장할 수 없습니다. 저장 공간과 설정을 확인해 주세요." : error.message;
-        return;
-      }
-      result.textContent = success;
-      form.elements.note.value = "";
-      reload();
+      } finally { busy = false; }
     });
   }
   function reload() {
-    try { refresh(); }
+    try { entries = shared ? shared.entries : load(); refresh(); }
     catch {
       entries = [];
       byId("reportItems").replaceChildren();
@@ -119,7 +137,22 @@
   reportArea.addEventListener("change", renderReport);
   byId("print").addEventListener("click", () => window.print());
   window.addEventListener("storage", (event) => {
-    if (!event.key || event.key.startsWith(prefix)) reload();
+    if (!shared && (!event.key || event.key.startsWith(prefix))) reload();
+  });
+  const workspace = window.RenewHeatWorkspace.mount({
+    readLocal: load,
+    display(next) {
+      if (next?.id !== shared?.id) {
+        inspect.reset();
+        actions.reset();
+        inspect.elements.day.value = actions.elements.day.value = localDay();
+        actions.elements.type.dispatchEvent(new Event("change"));
+        byId("inspectionStatus").textContent = byId("actionStatus").textContent = "";
+      }
+      shared = next;
+      byId("recordScope").textContent = areaTitle();
+      reload();
+    },
   });
   reload();
 })();

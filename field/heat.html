@@ -4,23 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <script src="../frame-guard.js"></script>
+  <script src="../task-cloud-callback.js?v=20261129-heat"></script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="robots" content="noindex">
   <meta name="description" content="폭염 대비 현장 점검과 조치를 기기에 기록하고 월간 검토용 보고서를 만듭니다.">
   <title>폭염 대비 점검·조치 | 리뉴맵</title>
   <link rel="stylesheet" href="../pretendard.css">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="heat.css?v=20261129">
-  <script defer src="../frame-guard.js"></script>
   <script defer src="heat.js?v=20261129"></script>
-  <script defer src="heat-app.js?v=20261129"></script>
+  <script defer src="../task-cloud-config.js?v=20261129-heat"></script>
+  <script defer src="../task-cloud.js?v=20261129-heat"></script>
+  <script defer src="heat-workspace.js?v=20261129-heat"></script>
+  <script defer src="heat-app.js?v=20261129-heat"></script>
 </head>
 <body class="heat">
 <main class="wrap">
   <nav aria-label="관련 도구"><a href="index.html">현장 사진 기록</a> · <a href="../explore.html#map">우리 동네 지도</a></nav>
   <h1>폭염 대비 점검·조치</h1>
   <p>공공장소를 점검하고 조치 이력을 남깁니다. 저장한 기록으로 월간 검토용 보고서를 만듭니다.</p>
-  <p class="heat-notice">기록은 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 기록도 사라집니다. 필요한 보고서는 PDF로 보관하세요. 이름, 전화번호, 건강정보와 개인 주소는 입력하지 마세요.</p>
+  <p class="heat-notice">기기 모드에서는 기록이 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 기기 기록도 사라집니다. 필요한 보고서는 PDF로 보관하세요. 이름, 전화번호, 건강정보와 개인 주소는 입력하지 마세요.</p>
   <noscript><p>현장 기록을 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <details class="heat-panel" id="workspacePanel" data-enabled="false">
+    <summary>부서 공동 작업공간</summary>
+    <p>등록된 계정으로 로그인합니다. 공동 기록은 선택한 기관·부서의 권한 있는 구성원에게 보입니다.</p>
+    <form id="workspaceLogin" hidden>
+      <div class="heat-grid">
+        <label>등록 이메일<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+        <label>인증 코드<input name="code" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></label>
+      </div>
+      <button id="requestWorkspaceCode" type="button">로그인 메일 받기</button>
+      <button type="submit">코드로 로그인</button>
+    </form>
+    <div id="workspaceLink" hidden>
+      <p id="workspaceLinkAccount"></p>
+      <button id="acceptWorkspaceLink" type="button">이 계정으로 계속</button>
+      <button id="discardWorkspaceLink" type="button">취소</button>
+    </div>
+    <div id="workspaceControls" hidden>
+      <label>기록을 볼 곳<select id="workspaceSelect"></select></label>
+      <button id="reloadWorkspace" type="button">서버 기록 갱신</button>
+      <button id="leaveWorkspace" type="button">로그아웃</button>
+      <form id="copyLocal" hidden>
+        <label>복사할 기기 점검<select name="record" required></select></label>
+        <p id="copyScope"></p>
+        <label class="heat-check"><input name="confirm" type="checkbox" required>선택한 점검과 조치 이력을 위 부서에 복사합니다. 공개장소 기록이며 개인 정보가 없음을 확인했습니다.</label>
+        <button type="submit">선택한 점검 복사</button>
+      </form>
+    </div>
+    <p id="workspaceStatus" role="status"></p>
+  </details>
+  <p id="recordScope" class="heat-notice" role="status">이 브라우저의 기록</p>
   <section class="heat-panel" aria-labelledby="inspectionHeading">
     <h2 id="inspectionHeading">현장 점검 등록</h2>
     <form id="inspection">
@@ -68,6 +103,7 @@
     <article id="report" aria-label="검토용 월간 보고서">
       <h3 id="reportTitle">폭염 대비 월간 보고</h3>
       <p id="summary" role="status"></p>
+      <p id="reportScope"></p>
       <p id="reportDate"></p>
       <p>담당 부서 검토용 초안 · 저장된 현장 기록 기준</p>
       <ol id="reportItems"></ol>

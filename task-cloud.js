@@ -95,6 +95,12 @@
     function shared(id){knownShared.add(id);if(typeof options.onShared==='function')options.onShared(id);}
     const api={
       available,user,
+      heatSpaces:()=>rpc('renewmap_heat_spaces',{}),
+      heatRead:(id)=>{if(!UUID.test(id))fail('작업공간을 선택해 주세요.');return rpc('renewmap_heat_read',{space_id:id});},
+      heatAppend:(id,entries)=>{
+        if(!UUID.test(id)||!Array.isArray(entries)||!entries.length||entries.length>200)fail('작업공간과 전송 기록을 확인해 주세요.');
+        return rpc('renewmap_heat_append',{space_id:id,entries});
+      },
       prepareLink:async(value)=>{
         configured();
         const epoch=++generation;session=null;pendingLink=null;refreshing=null;
@@ -111,6 +117,12 @@
       },
       discardLink:()=>{pendingLink=null;generation++;},
       requestCode:async(email)=>{configured();email=mail(email);await request('/auth/v1/otp',{email,create_user:false});return true;},
+      requestHeatLogin:async(email)=>{
+        configured();email=mail(email);
+        const url=new URL(globalThis.location.href);url.hash='';url.search='';
+        if(!url.pathname.endsWith('/field/heat.html'))fail('폭염 점검 화면에서 로그인해 주세요.');
+        await request('/auth/v1/otp?redirect_to='+encodeURIComponent(url.href),{email,create_user:false});
+      },
       verifyCode:async(email,code)=>{
         configured();email=mail(email);if(typeof code==='string')code=code.trim();if(typeof code!=='string'||!/^\d{6,10}$/.test(code))fail('이메일로 받은 숫자 인증 코드를 확인해 주세요.');
         const epoch=++generation;session=null;pendingLink=null;

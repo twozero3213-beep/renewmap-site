@@ -8,6 +8,9 @@
 .heat label { display: grid; align-content: start; gap: .25rem; min-width: 0; }
 .heat input, .heat select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .35rem; border: 1px solid #63796f; border-radius: .35rem; font: inherit; color: #14261e; background: white; }
 .heat button { min-height: 2.75rem; margin-top: .8rem; padding: .4rem .85rem; border: 0; border-radius: .35rem; background: #17604b; color: white; font: inherit; cursor: pointer; }
+.heat .heat-check { display: flex; align-items: flex-start; margin-top: .75rem; }
+.heat .heat-check input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; }
+.heat #copyScope { white-space: pre-wrap; }
 .heat button:disabled { background: #54655c; cursor: default; }
 .heat :focus-visible { outline: .18rem solid #104ca3; outline-offset: .15rem; }
 .heat [hidden] { display: none; }
