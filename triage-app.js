@@ -161,8 +161,10 @@
       const read = element("span");
       read.append(element("span", "", "tri-swatch tri-" + row.read), document.createTextNode(" " + model.reading(data, row.read).short));
       const legal = element("span", undefined, "tri-legal");
-      const count = element("strong", model.legalCount(row));
-      if (count.textContent.includes("~")) count.append(element("span", " (확정 " + count.textContent.split("~")[0] + "개, 추가확인까지 최대 " + count.textContent.split("~")[1].split("/")[0] + "개)", "sr-only"));
+      const count = element("strong");
+      const visualCount = element("span", model.legalCount(row));
+      visualCount.setAttribute("aria-hidden", "true");
+      count.append(visualCount, element("span", model.legalCount(row, true), "sr-only"));
       legal.append(count, chips([...model.legalCells(data, row), model.agedCell(data, row)]));
       const burden = element("span", undefined, "tri-legal");
       burden.append(element("strong", model.burdenCount(row)), chips(model.burdenCells(data, row)));

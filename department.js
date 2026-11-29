@@ -57,7 +57,7 @@
   function safetyCards(home, catalog, area) {
     const cards = [
       facilityCard(home, area, "shade", "그늘막 공개 설치 기록", "공개 원자료의 기록 수입니다. 한 좌표에 여러 그늘막이 기록될 수 있습니다."),
-      facilityCard(home, area, "cool", "공개 무더위 쉼터", "공개 원자료의 시설 기록 수입니다."),
+      facilityCard(home, area, "cool", "무더위쉼터 등록 기록", "파일 기준일에 부산시 목록에 등록된 기록 수입니다. 오늘 이용할 수 있는지는 시설에 확인하세요."),
       facilityCard(home, area, "slope", "급경사지 관리 목록", "공개 관리 목록의 기록 수입니다. 현재 상태는 각 구간에서 확인합니다."),
     ];
     const heat = home.series.find((row) => row.id === "heat_er");

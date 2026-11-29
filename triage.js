@@ -61,9 +61,13 @@
       title: signal.formula + " · " + signal.rule }));
   }
 
-  function legalCount(row) {
+  function legalCount(row, forSpeech = false) {
     const lo = row.req.filter((x) => x === true).length;
     const hi = lo + row.req.filter((x) => x !== true && x !== false).length;
+    if (forSpeech) {
+      const confirmed = "쇠퇴 요건 3개 중 " + lo + "개 충족 확인";
+      return lo === hi ? confirmed : confirmed + ", 추가 확인 결과에 따라 최대 " + hi + "개";
+    }
     return lo === hi ? lo + "/3" : lo + "~" + hi + "/3";
   }
 
