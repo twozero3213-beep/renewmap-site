@@ -122,6 +122,8 @@ main.h6 { padding-bottom: var(--sec); }
 .hd-area { margin: 0 0 8px; font-size: var(--t-h3); }
 .hd-wait { margin: 0; font-size: var(--t-sub); color: var(--dim); }
 html.js .h9-dash:not(.is-ready) .hd-body { min-height: 760px; }
+/* 버튼(인쇄·CSV)이 자료를 받은 뒤 나타나면 머리글이 두 줄이 되어 대시보드가 60px 밀렸다(PC CLS 0.34). 받기 전에도 자리만 잡아 둔다 */
+html.js .h9-dash:not(.is-ready) .h9-dash-do .btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .hd-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .hd-kpis li { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .hd-ico { width: 24px; height: 24px; color: var(--green); }
@@ -190,6 +192,7 @@ html.js .h9-dash:not(.is-ready) .hd-body { min-height: 760px; }
   .hd-bars { height: 112px; }
   .h9-dash-do, .h9-pick { width: 100%; } .h9-pick select { flex: 1 1 auto; }
   .h9-print { display: none; }   /* 결재용 인쇄는 PC에서. 휴대폰은 막대까지 한 화면이라도 줄인다 */
+  html.js .h9-dash:not(.is-ready) .h9-dash-do .h9-print[hidden] { display: none !important; }   /* 위 자리 잡기에서도 빼기 */
   html.js .h9-dash:not(.is-ready) .hd-body { min-height: 2300px; }
 }
 /* 인쇄·PDF로 저장(home-dash.js가 html.print-dash를 붙인다): 대시보드만, 막대 색·출처·기준일 그대로 */

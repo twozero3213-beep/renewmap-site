@@ -1,8 +1,8 @@
 {
   "source": "twozero3213-beep/renewmap",
-  "source_commit": "3098859577b77e26f249a1a88fd4477b9e1fd3da",
+  "source_commit": "cea430a77212f0ba64e2f2b51e6f5c45e8ae07b7",
   "ref": "main",
-  "synced_at": "2026-11-28T13:52:58.712Z",
+  "synced_at": "2026-11-29T01:28:52.000Z",
   "source_snapshot_complete": false,
   "source_baseline_commit": "51fb2648d8b67c6ecccb287c9966103a0aef7998",
   "applied_patch_commits": [
@@ -337,7 +337,8 @@
     "8d5e2f138b7304ded5399304afa51b3cfe614089",
     "195bdc256b8ee558a8e86d87818359b3930d695a",
     "c5d303104fd6130d8072e8a97b6f6f02a2ceaef1",
-    "66817df79249322e3846a08b8cc6ee2d56a65073"
+    "66817df79249322e3846a08b8cc6ee2d56a65073",
+    "cba920c70b010299153935027a044e638f2eb5c8"
   ],
   "deferred_source_commits": [
     "522aaf785",
