@@ -76,7 +76,27 @@
       row.history.some((entry) => entry.day.slice(0, 7) === month))
       .sort((a, b) => a.record.due.localeCompare(b.record.due) || a.record.site.localeCompare(b.record.site, "ko"));
   }
-  const api = { labels, validDate, inspection, action, collect };
+  const nextSteps = { open: "담당 부서에 전달하고 접수 확인", working: "조치 결과 확인", review: "현장 재확인" };
+  function handoffWorkbook(XLSX, { rows, month, cutoff, area, scope }) {
+    const { aoa_to_sheet, book_new, book_append_sheet } = XLSX.utils;
+    const book = book_new();
+    const data = [["구·군", "공공장소", "담당 부서", "조치 기한", "상태", "기한 경과", "이월",
+      "다음 확인", "현장 확인일", "최근 조치일", "자료 출처", "자료 기준일", "갱신 지연 확인일"]];
+    // 문자열 셀로 기록해 수식으로 시작하는 시설명·출처도 그대로 보여 준다.
+    for (const { record, state, change, source, basis, delay } of rows) {
+      data.push([record.area, record.site, record.dept, record.due, labels[state],
+        record.due < cutoff ? "경과" : "", record.day.slice(0, 7) < month ? "이월" : "",
+        nextSteps[state], record.day, change?.day || "", source, basis, delay?.day || ""].map(String));
+    }
+    const sheet = aoa_to_sheet(data);
+    sheet["!autofilter"] = { ref: sheet["!ref"] };
+    sheet["!cols"] = [17, 25, 18, 14, 12, 13, 9, 28, 14, 14, 28, 14, 18].map((wch) => ({ wch }));
+    book_append_sheet(book, sheet, "미완료 인계");
+    book_append_sheet(book, aoa_to_sheet([["보고 월", month], ["기준일", cutoff], ["구·군", area],
+      ["기록 범위", scope], ["용도", "부서 인계 검토용"]]), "집계 범위");
+    return book;
+  }
+  const api = { labels, nextSteps, validDate, inspection, action, collect, handoffWorkbook };
   if (typeof module === "object") module.exports = api;
   else root.RenewHeat = api;
 })(globalThis);

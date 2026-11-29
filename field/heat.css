@@ -11,6 +11,7 @@
 .heat .heat-check { display: flex; align-items: flex-start; margin-top: .75rem; }
 .heat .heat-check input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; }
 .heat #copyScope { white-space: pre-wrap; }
+.heat .heat-open-action { margin-top: .35rem; }
 .heat button:disabled { background: #54655c; cursor: default; }
 .heat :focus-visible { outline: .18rem solid #104ca3; outline-offset: .15rem; }
 .heat [hidden] { display: none; }

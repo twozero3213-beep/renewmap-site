@@ -12,12 +12,12 @@
   <title>폭염 대비 점검·조치 | 리뉴맵</title>
   <link rel="stylesheet" href="../pretendard.css">
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="heat.css?v=20261129">
-  <script defer src="heat.js?v=20261129"></script>
+  <link rel="stylesheet" href="heat.css?v=20261129-handoff">
+  <script defer src="heat.js?v=20261129-handoff"></script>
   <script defer src="../task-cloud-config.js?v=20261129-heat"></script>
   <script defer src="../task-cloud.js?v=20261129-heat"></script>
   <script defer src="heat-workspace.js?v=20261129-heat"></script>
-  <script defer src="heat-app.js?v=20261129-heat"></script>
+  <script defer src="heat-app.js?v=20261129-handoff"></script>
 </head>
 <body class="heat">
 <main class="wrap">
@@ -99,7 +99,10 @@
       <label>구·군<select id="area"><option value="">전체 구·군</option></select></label>
     </div>
     <p class="heat-controls">저장된 기록에서 선택한 월 말까지의 점검과 조치를 집계합니다. 이전 월에 점검한 이월 건도 포함합니다. 이번 달은 오늘 기록까지 집계합니다.</p>
+    <label class="heat-check heat-controls"><input id="handoffOnly" type="checkbox">미완료·재확인 건만 보기</label>
     <button class="heat-controls" id="print" type="button" disabled>인쇄·PDF 저장</button>
+    <button class="heat-controls" id="handoffFile" type="button" disabled>미완료 인계표 받기(XLSX)</button>
+    <p class="heat-controls" id="handoffStatus" role="status"></p>
     <article id="report" aria-label="검토용 월간 보고서">
       <h3 id="reportTitle">폭염 대비 월간 보고</h3>
       <p id="summary" role="status"></p>
