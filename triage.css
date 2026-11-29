@@ -1,0 +1,40 @@
+/* 정비 3축 진단: 공통 꾸밈은 department.css, 여기는 이 화면에만 있는 것 */
+.tri-grid { grid-template-columns: minmax(240px, 1fr) minmax(320px, 2.2fr); }
+#triMap { min-height: 360px; background: #eef2ec; border-radius: 8px; margin-bottom: 8px; }
+.tri-read { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; }
+.tri-swatch { display: inline-block; vertical-align: -2px; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #47534e; }
+.tri-heavy { background: #9e3b28; } .tri-mixed { background: #e8a33d; } .tri-light { background: #1f4e79; }
+.tri-nodata { background: #b8c7d9; border-style: dashed; } .tri-pending { background: #efe3a1; border-style: dashed; }
+.tri-low { background: #c9cfcc; } .tri-unknown { background: #fff; border-style: dashed; }
+.tri-flags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tri-chip { padding: 2px 7px; border-radius: 999px; font-size: .85rem; border: 1px solid #47534e; cursor: help; white-space: nowrap; }
+.tri-chip.on { background: #17221f; color: #fff; font-weight: 700; }
+.tri-chip.off { background: #fff; color: #47534e; }
+.tri-chip.none { background: #fff; color: #6b7570; border-style: dashed; }
+.tri-chip.pending { background: #fff7d6; color: #5c4b00; border-style: dashed; }
+.tri-legal { display: grid; gap: 4px; }
+.dept-table :is(td, th) { vertical-align: top; }
+.tri-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tri-hit { background: #fff4d6; outline: 2px solid #c9a227; }
+@media (max-width: 940px) { .tri-rules { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .tri-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { #triMap { min-height: 240px; } #triSummary { display: flex; flex-wrap: wrap; gap: 6px; } #triSummary .dept-card { width: auto; min-height: 44px; } }
+.tri-table { position: relative; max-height: 70vh; overflow: auto; }   /* 긴 목록은 표 안에서만 스크롤. relative는 숨김 글(sr-only)이 표 밖으로 빠져 페이지를 늘리지 않게 */
+.tri-table thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.tri-name { all: unset; cursor: pointer; font-weight: 700; color: #085760; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+.tri-name:focus-visible { outline: 3px solid #085760; outline-offset: 2px; }
+.tri-more td { background: #f6f5f2; font-size: .92rem; }
+.tri-more ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.tri-sum { cursor: pointer; font-size: 1.25rem; font-weight: 700; min-height: 32px; }
+details.dept-panel[open] > .tri-sum { margin-bottom: 12px; }
+/* 휴대폰: 표를 줄마다 카드처럼 쌓는다(머리줄은 숨기고 칸 앞에 이름을 붙인다) */
+@media (max-width: 620px) {
+  .tri-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tri-table :is(table, tbody, tr, th, td, caption) { display: block; width: auto; }
+  .tri-table tr:not(.tri-more) { padding: 8px 2px; border-bottom: 1px solid #d4dad6; }
+  .tri-table :is(td, th) { border: 0; padding: 3px 0; }
+  .tri-table td[data-label]:not([data-label=""])::before { content: attr(data-label); font-weight: 700; color: #47534e; margin-right: 4px; }
+  .tri-table td[data-label] { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-right: 12px; }   /* 카드 안 칸을 한두 줄로 이어 붙인다 */
+  .tri-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .tri-table tr:not(.tri-more) .tri-flags { display: none; }   /* 카드에는 개수만, 표지는 동 이름을 눌러 펼친 줄에서 */
+}

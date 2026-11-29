@@ -6,23 +6,26 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <script src="frame-guard.js"></script>
   <title>부산 부서별 업무 보기 | 리뉴맵</title>
-  <meta name="description" content="부산 재난안전과·도시재생과의 공개 지표와 근거를 확인하고 지도, 현장 점검과 공모 검토를 엽니다.">
+  <meta name="description" content="부산 구·군의 도시재생, 건설, 교통, 기획예산, 재난안전 업무에 쓰는 동네 지표와 공개자료를 확인하고 지도와 현장 점검을 엽니다.">
   <link rel="canonical" href="https://twozero3213-beep.github.io/renewmap-site/department.html">
   <meta property="og:url" content="https://twozero3213-beep.github.io/renewmap-site/department.html">
   <meta property="og:title" content="부산 부서별 업무 보기 | 리뉴맵">
-  <meta property="og:description" content="부산 재난안전과·도시재생과의 공개 지표와 현장 업무를 확인합니다.">
+  <meta property="og:description" content="부산 구·군의 도시재생·건설·교통·기획예산·재난안전 지표를 보고 동네 지도와 현장 점검을 엽니다.">
   <meta property="og:image" content="https://twozero3213-beep.github.io/renewmap-site/og.png?v=20261123">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="pretendard.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="department.css">
+  <link rel="stylesheet" href="department.css?v=20261130-work">
+  <link rel="stylesheet" href="shelter-gap.css">
   <script defer src="site.js?v=20261122-r24"></script>
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script defer src="cellpack.js"></script>
-  <script defer src="department.js?v=20261130-evidence"></script>
-  <script defer src="department-app.js?v=20261130-evidence"></script>
+  <script defer src="department.js?v=20261130-work"></script>
+  <script defer src="shelter-gap.js"></script>
+  <script defer src="shelter-gap-app.js"></script>
+  <script defer src="department-app.js?v=20261130-shelter"></script>
 </head>
 <body class="department">
 <main class="wrap" id="main">
@@ -30,10 +33,14 @@
   <h1>부산 부서별 업무 보기</h1>
   <p>부서와 구·군을 골라 공개자료를 확인하고 현장 업무로 이어갑니다.</p>
   <div class="dept-filters">
-    <label>부서 보기 <select id="deptRole"><option value="safety">재난안전과</option><option value="renewal">도시재생과</option></select></label>
+    <label>부서 보기 <select id="deptRole" disabled>
+      <option value="renewal">도시재생과</option><option value="construction">건설과</option><option value="transport">교통과</option>
+      <option value="budget">기획예산</option><option value="safety">재난안전과</option>
+    </select></label>
     <label>지역 <select id="deptArea" disabled></select></label>
   </div>
   <p id="deptStatus" class="dept-hint" role="status">부산 공개자료를 불러오고 있습니다.</p>
+  <button type="button" class="btn ghost" id="deptRetry" hidden>자료 다시 불러오기</button>
   <noscript><p>업무 보기를 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
   <div class="dept-grid">
     <section class="dept-panel" aria-labelledby="deptCardsTitle">
@@ -52,14 +59,26 @@
     </section>
   </div>
   <section class="dept-panel dept-detail" id="deptDetail" aria-labelledby="deptDetailTitle" hidden>
-    <h2 id="deptDetailTitle" tabindex="-1">지표 근거</h2>
+    <div class="dept-detail-heading">
+      <h2 id="deptDetailTitle" tabindex="-1">지표 근거</h2>
+      <button type="button" class="btn ghost" id="deptDetailClose">지표 카드로 돌아가기</button>
+    </div>
     <p id="deptDetailBasis" class="dept-hint"></p>
     <p id="deptDetailRule"></p>
     <ul id="deptDetailLinks" class="dept-actions"></ul>
+    <details id="deptEvidence" hidden>
+      <summary>분야별 기준과 출처</summary>
+      <p id="deptEvidenceRule"></p>
+      <ul id="deptSourceLinks" class="dept-actions"></ul>
+    </details>
+    <label id="deptRowOptions" hidden>표에 표시할 행정동 <select id="deptRowFilter"></select></label>
+    <p class="dept-hint" id="deptEmpty" role="status" hidden></p>
     <div class="dept-table" id="deptDetailTable" hidden>
       <table><caption id="deptDetailCaption">공개자료 상세</caption><thead id="deptDetailHead"></thead><tbody id="deptDetailRows"></tbody></table>
     </div>
-    <button type="button" class="btn ghost" id="deptDetailClose">지표 카드로 돌아가기</button>
+  </section>
+  <section class="dept-panel dept-detail" id="shelterGap" tabindex="-1" aria-label="행정동별 쉼터 빈틈" hidden>
+    <p class="dept-hint">쉼터 비교를 열 수 없으면 페이지를 다시 불러와 주세요.</p>
   </section>
   <section class="dept-panel dept-detail" id="shade-plan" aria-labelledby="shadeTitle" hidden>
     <h2 id="shadeTitle">그늘막 설치안의 비용 대비 가중 인구</h2>
@@ -91,10 +110,10 @@
   <details class="dept-panel dept-detail" id="deptNext">
     <summary>다음 검토에 필요한 자료</summary>
     <dl class="dept-conditions">
-      <dt>그늘막·정류장 미설치</dt><dd>정류장 전체와 설치 시설을 같은 기준일과 시설 식별번호로 대조합니다.</dd>
-      <dt>전년 동기 대비 변화</dt><dd>같은 기간·지역 경계·정의의 두 관측값이 있어야 비교합니다.</dd>
-      <dt>다부서 중복과 주민 체감</dt><dd>공간 단위와 기간을 맞추고, 기관·주민 기록은 중복과 공개 범위를 확인합니다.</dd>
-      <dt>온열질환 위험도</dt><dd>구·군 발생지 집계에 같은 연도 인구와 관측 기간을 확인합니다. 설치 전후 효과를 추정하려면 별도 실증이 필요합니다.</dd>
+      <div><dt>연도별 변화</dt><dd>같은 기간·지역 경계·정의의 두 관측값을 비교합니다.</dd></div>
+      <div><dt>주민 불편과 기관 조치</dt><dd>현장 확인일, 위치, 담당 부서와 조치 결과를 같은 장소의 기록에서 대조합니다.</dd></div>
+      <div class="dept-safety-note"><dt>그늘막·정류장 미설치</dt><dd>정류장 전체와 설치 시설을 같은 기준일과 시설 식별번호로 대조합니다.</dd></div>
+      <div class="dept-safety-note"><dt>온열질환 위험도</dt><dd>구·군 발생지 집계에 같은 연도 인구와 관측 기간을 확인합니다.<br>설치 전후 효과를 추정하려면 별도 실증이 필요합니다.</dd></div>
     </dl>
   </details>
 </main>

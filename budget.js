@@ -248,7 +248,8 @@
   function legend(d, theme) {
     return '<ul class="bd-legend">' + picks(d, theme).map(i => {
       const s = d.signals[i];
-      return `<li>${svg(ICON[s.id], 'bd-ico')}<b>${esc(s.label)}</b><span>${esc(s.rule)}</span><small>${esc(s.status)} · ${esc(s.basis)}</small></li>`;
+      const reference = s.id === 'aged' ? ' · <a href="evidence.html#aging-share">고령인구 참고선의 근거</a>' : '';
+      return `<li>${svg(ICON[s.id], 'bd-ico')}<b>${esc(s.label)}</b><span>${esc(s.rule)}</span><small>${esc(s.status)} · ${esc(s.basis)}${reference}</small></li>`;
     }).join('') + '</ul>';
   }
 

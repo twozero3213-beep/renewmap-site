@@ -46,7 +46,7 @@
   const gIco = g => icon(GROUP_ICON[g]);
   const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : null);
   // 쇠퇴 요건의 기준값은 시행령 제17조 문언 그대로라 '법정'이다. 정하지 못한 것은 요건을 묶어 세는 규칙(decline-3req-v0.2: 조문 숫자 대조 전, 계산 방법·해석 미결)이다.
-  // 출처 기록의 '공식 기준선 넘은 지표 수'(living STD_SHORTFALL_COUNT)도 이 기준을 확정으로 센다 — 화면과 원장이 같은 수를 보이게 맞춘다
+  // 생활 층의 STD_SHORTFALL_COUNT가 세는 쇠퇴 요건과 맞춘다.
   const LAW = '도시재생법 시행령 제17조';
   const lawStd = (value, direction, text) => ({ value, direction, text, source: LAW, status: '법정' });
   const SUM = 'SUM_STD_CROSSED';
@@ -66,7 +66,7 @@
       title: '사업체 10년 최대 대비 감소율', worseUp: true, domain: [-20, 40], series: true, breakSource: 'biz_source', standard: lawStd(5, 'above_bad', '10년 최대 대비 5% 이상 감소') },
     { code: SUM, group: 'sum', icon: 'sum', label: '기준선 넘은 지표 수', unit: '개', edges: [1, 2, 3, 4], colors: SUMC, labels: ['0개', '1개', '2개', '3개', '4개 이상'],
       // v9: 카드의 '쇠퇴 3요건 N개 해당'과 수가 달라 혼란 → 무엇을 세는지 범례 제목에 밝힌다
-      title: '쇠퇴·생활 지표 가운데 공식 기준선보다 나쁜 쪽에 있는 항목 수(쇠퇴 세 기준 해당 수와 다른 셈) · 자료 있는 항목만 · 가중치·순위 없음', worseUp: true, domain: [0, 8], computed: true, composite: true },
+      title: '쇠퇴·생활 지표 가운데 비교 기준에 해당하는 항목 수(고령인구 비율은 국내 통계 참고선) · 자료 있는 항목만 · 가중치·순위 없음', worseUp: true, domain: [0, 8], computed: true, composite: true },
   ];
   // 자료 파일이 없을 때 칩에 '수집 중'으로만 보이는 자리. 숫자·기준값을 만들지 않는다
   const EXPECTED = { pop: ['고령(65세 이상) 비율', '청년(20~34세) 비율'], life: ['병의원(1만 명당)', '도서관 거리', '1인당 공원 면적', '공원 수', '버스정류장 밀도', '응급의료 거리'], safe: ['CCTV 밀도', '보안등 밀도', '경찰관서 거리'] };
@@ -856,7 +856,7 @@
     const waiting = rows.filter(r => isPending(r.ind.standard)).map(r => r.ind.label);
     const head = `<div class="sr-tally" role="group" aria-label="기준선 넘은 지표 수"><p class="sr-tally-k">기준선 넘은 지표 수</p>` +
       `<p class="sr-tally-n"><span>기준 해당 <b data-ck="t-c" data-count="${confirmed}">${confirmed}</b></span><span>기준 원문 대조 전 <b data-ck="t-p" data-count="${t.pending}">${t.pending}</b></span>${led ? '<span class="is-dim">최신 출처 기록 기준</span>' : ''}</p>` +
-      `<details class="sr-tally-more"><summary>ⓘ 이 수를 세는 법</summary><p class="sr-tally-note">${led ? `확정은 출처 기록 '${esc(led.ind.label)}' 값이며 하한입니다.<br>쇠퇴 요건은 법정 요건 단위(인구 요건 = 30년 감소 또는 3년 연속 감소)로 셉니다.` : '확정은 법정·공식 기준선을 넘은 항목 수입니다.<br>생활 지표까지 기준선과 견준 다른 숫자입니다. 쇠퇴 세 기준 중 기준 해당 수가 아닙니다.'}` +
+      `<details class="sr-tally-more"><summary>ⓘ 이 수를 세는 법</summary><p class="sr-tally-note">${led ? `확정은 출처 기록 '${esc(led.ind.label)}' 값이며 하한입니다.<br>쇠퇴 요건은 법정 요건 단위(인구 요건 = 30년 감소 또는 3년 연속 감소)로 셉니다.` : '자료가 있는 쇠퇴·생활 지표를 각각의 기준과 비교합니다.<br>쇠퇴 세 기준에 해당하는 요건 수는 별도로 표시합니다.'}<br>고령인구 비율 20%는 국내 통계를 참고한 행정동 비교선입니다.` +
       `<br>기준 원문 대조 전은 기준선을 넘었지만 그 기준을 아직 근거 원문과 맞춰 보지 않은 항목입니다${waiting.length ? `(${esc(waiting.join('·'))}). 확정 수에는 넣지 않습니다` : ''}.<br>가중치·순위 없이 개수만 셉니다.</p>` +
       (led && led.cell && detail(led.cell).length ? `<div class="map-detail">${dl(led.cell)}</div>` : '') + `</details></div>`;
     const list = rows.filter(r => r.ind.group !== 'sum');
@@ -1212,11 +1212,11 @@
     // 메일 요청은 단추가 아니라 한 줄 안내로(v9: 'HWPX 받기' 옆에 같은 모양으로 있어 둘의 차이를 몰랐다)
     `<p class="rp-mail-note">${DG ? '양식에 맞춰 사람이 다듬은 파일이 필요하면' : '이 기기에서 파일을 만들 수 없으면'} <a class="rp-mail" href="${esc(briefMailto(it, year, what))}">메일로 요청</a>하세요.</p>`;
   // 양식에 붙일 조각(문장 5개 이하 + 표 1개 + 출처 줄): 양식을 고르면 그 양식 항목 순서대로 만든다(data-frag-out). 양식 정의는 data/report_templates.json
-  function fragPanelHTML(sel) {
+  function fragPanelHTML(sel, brief) {
     if (!DG || !DG.getTemplates()) return '';
     const ch = DG.fragmentChoices(), cur = sel && sel.id ? ch.find(c => c.id === sel.id) : null, is41 = !!cur && cur.id === FRAG_41;
     // r16: 4-1 양식이면 '4-1 표 초안', 다른 양식이면 '양식에 붙일 문장·표'. 기본은 4-1 양식이라 '양식을 고르세요' 빈 칸은 고른 양식이 없을 때만
-    const tools = cur ? `<p class="rp-frag-tools">${typeof DG.fragmentHwpx === 'function' ? `<button type="button" class="btn" data-frag-hwpx>한글 파일로 받기</button>` : ''}<button type="button" class="btn ghost" data-frag-print>이 표만 인쇄</button></p>` : '';
+    const tools = cur ? `<p class="rp-frag-tools">${typeof DG.fragmentHwpx === 'function' ? `<button type="button" class="btn" data-frag-hwpx>한글 파일로 받기</button>` : ''}<button type="button" class="btn ghost" data-frag-print>이 표만 인쇄</button>${is41 && brief ? '<button type="button" class="btn ghost" data-open-dong-review aria-controls="whyDongReview">왜 이 동인가 보기</button>' : ''}</p>` : '';
     return `<section class="rp-g rp-frag" aria-labelledby="fragTitle"><h3 id="fragTitle">${is41 ? '신청서용 동네 현황표' : '양식에 붙일 문장·표'}</h3>${is41 ? '<p class="map-note">공모 신청서 4-1 도시쇠퇴현황 검토 표 칸에 붙이는 표입니다.</p>' : ''}` +
       `<div class="rp-frag-ctl"><label class="map-select">양식<select data-frag-preset>${cur ? '' : '<option value="">양식을 고르세요</option>'}${ch.map(c => `<option value="${esc(c.id)}"${cur && c.id === cur.id ? ' selected' : ''}>${esc(c.title.split(' · ')[0])}</option>`).join('')}</select></label>` +
       (cur && cur.variants.length > 1 ? `<label class="map-select">내용<select data-frag-variant>${cur.variants.map(v => `<option value="${esc(v.id)}"${v.id === sel.variant ? ' selected' : ''}>${esc(v.title)}</option>`).join('')}</select></label>` : '') + `</div>` +
@@ -1226,10 +1226,44 @@
   const fragLinkHTML = () => `<p class="map-note rp-frag-link"><a href="#report" data-set-mode="brief" data-frag="${FRAG_41}">동네 현황표 보기</a> · 공모 신청서 4-1 도시쇠퇴현황 검토 칸에 붙이는 표입니다.</p>`;
   // 2026-11-20 홈 '반여1동 4-1 표 초안 보기'(explore.html?report=brief&frag=MLIT-DECLINE): 주소의 조각 id가 양식 정의에 있으면 첫 내용으로 미리 고른다. 모르는 id는 null(무시)
   const fragFromParam = (id, choices) => { const c = id ? (choices || []).find(x => x.id === id) : null; return c ? { id: c.id, variant: c.variants.length ? c.variants[0].id : '' } : null; };
+  function dongReview(brief, review = DG.deliveryReview(brief)) {
+    const c = brief.items.find(i => i.code === 'POP_AGED65_PCT')?.cell;
+    const cutoffs = [15, 20, 25], rows = [];
+    const labels = { '확인': '사람 대조 완료', '확인중': '사람 대조 중', '미확인': '사람 대조 전' };
+    const usable = !!(c && !c.value_hidden_reason && Object.hasOwn(labels, c.status) && Number.isFinite(c.value) && c.value >= 0 && c.value <= 100
+      && c.unit === '%' && c.spatial_unit === '행정동' && c.area_code === brief.code8 && c.source_name && c.reference_date);
+    if (usable) {
+      const rounded = roundD(c.value, 2);
+      const shown = cutoffs.some(x => (rounded >= x) !== (c.value >= x)) ? String(c.value) : fmt2(c.value);
+      rows.push(['공개 자료', `65세 이상 주민등록인구 비율 ${shown}% · 기준일 ${c.reference_date} · ${labels[c.status]}`],
+        ['자료 출처', c.source_name], ['비교 결과', cutoffs.map(x => `${x}% 이상 ${c.value >= x ? '해당' : '미해당'}`).join(' · ')]);
+      const changed = cutoffs.filter(x => (c.value >= x) !== (c.value >= 20));
+      rows.push(['20%와 비교', changed.length ? `${changed.join('·')}%를 적용하면 이 동의 고령 참고 신호가 달라집니다.` : '15%와 25%를 적용해도 이 동의 고령 참고 신호가 같습니다.']);
+    } else {
+      const reason = c?.value_hidden_reason ? '비공개' : !c || c.value == null ? '자료 없음' : '추가확인';
+      rows.push(['공개 자료', `65세 이상 주민등록인구 비율 · ${reason}`], ['비교 결과', '15%·20%·25% 비교 보류']);
+    }
+    rows.push(['비교 조건', '20%는 국내 주민등록 통계를 참고한 리뉴맵 비교선입니다.'],
+      ['가정', '15%와 25%는 기준선을 바꿔 보는 가정입니다.'],
+      ['4-1 쇠퇴 요건', `${Number.isInteger(brief.year) ? brief.year + '년 ' : ''}인구 감소·사업체 감소·노후 건축물 요건은 별도로 계산합니다.`]);
+    const displayGroups = ['이용조건으로 비공개', '자료 없음', '추가확인', '출처·계산 충돌', '쓰지 않는 셀',
+      '출처 값을 그대로 옮김(사람 대조 전)', '사람 대조 중'];
+    for (const [label, count, names] of review.rows) {
+      if (displayGroups.includes(label) && (count !== '0건' || label === '이용조건으로 비공개')) rows.push([`${label} · ${count}`, names]);
+    }
+    if (brief.inputHash) rows.push(['자료 묶음 확인값(SHA-256)', brief.inputHash]);
+    return { title: `${brief.region || brief.dongName || '행정동'} · 왜 이 동인가`, rows, sourceUrl: usable ? safeUrl(c.source_url) : null };
+  }
+  function dongReviewHTML(data) {
+    const source = data.sourceUrl ? `<a href="${esc(data.sourceUrl)}">이 동의 인구 통계 원문</a> · ` : '';
+    return `<details class="map-detail rp-review" id="whyDongReview"><summary>왜 이 동인가 · 고령인구 비교와 가린 자료</summary><p><b>${esc(data.title)}</b></p><p>${source}<a href="evidence.html#aging-share">20% 참고선의 근거</a></p>`
+      + `<dl>${data.rows.map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>`
+      + '<button type="button" class="btn ghost" data-dong-review-txt>이 동의 검토 메모 받기(TXT)</button></details>';
+  }
   function deliveryReviewHTML(brief) {
     if (!DG || !brief) return '';
     const review = DG.deliveryReview(brief);
-    return `<details class="map-detail rp-review"><summary>받기 전에 자료 상태 보기</summary><p class="map-note">${esc(review.note)}</p><p class="map-note">XLSX의 '자료 점검' 시트에는 전망 항목도 포함합니다.</p><dl>${review.rows.slice(1).map(r => `<dt>${esc(r[0])} · ${esc(r[1])}</dt><dd>${esc(r[2])}</dd>`).join('')}</dl></details>`;
+    return dongReviewHTML(dongReview(brief, review)) + `<details class="map-detail rp-review"><summary>받기 전에 자료 상태 보기</summary><p class="map-note">${esc(review.note)}</p><p class="map-note">XLSX의 '자료 점검' 시트에는 전망 항목도 포함합니다.</p><dl>${review.rows.slice(1).map(r => `<dt>${esc(r[0])} · ${esc(r[1])}</dt><dd>${esc(r[2])}</dd>`).join('')}</dl></details>`;
   }
   function briefHTML(v, it, rows, sel, brief) {
     const here = v.crumbs.map(c => c.label).join(' › '), dy = rows.find(r => r.ind.series && r.year)?.year ?? null;
@@ -1245,7 +1279,7 @@
     const sec3 = `<section class="rp-g"><h3>3. 기준 해당·추가확인 목록</h3>${gapsHTML(rows, { open: true })}</section>`;
     const sec4 = `<section class="rp-g"><h3>4. 출처·계산식</h3><div class="dg-tbl">${copyHead('출처·계산식')}<div class="table-wrap"><table class="rp-tbl"><caption class="sr-only">출처·계산식 · ${esc(it.name)}</caption><thead><tr><th>항목</th><th>값</th><th>출처</th><th>기준일</th><th>계산식</th><th>규칙 판본</th></tr></thead><tbody>${facts.map(r => { const s = srcOf(r);
       return `<tr><td>${esc(r.ind.label)}</td><td>${esc(rowText(r))}</td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</td><td>${esc(s.ref || (r.year ? `${r.year}년` : '출처 기록 없음'))}${ageSmall(s.ref)}</td><td>${esc(s.formula ? (DG && DG.readerText ? DG.readerText(s.formula) : s.formula) : '출처 기록 없음')}</td><td>${esc(s.rule || '출처 기록 없음')}</td></tr>`; }).join('')}</tbody></table></div></div></section>`;
-    const frag = fragPanelHTML(sel || '');
+    const frag = fragPanelHTML(sel || '', brief);
     return `<div class="rp-head"><p class="rp-crumb">${esc(here)}</p><h3 class="rp-title">${esc(it.name)} 동네 현황표·출처 모음</h3><div class="rp-tools">${fileTools(it, brief?.year ?? dy, '4-1 표·근거서', !frag.includes('data-frag-hwpx'))}</div></div>` +
       `${deliveryReviewHTML(brief)}<p class="rp-intro rp-src-line">${esc(srcHead('4. 출처·계산식'))}</p><p class="rp-intro rp-brief-head">${esc(BRIEF_HEAD)}</p><p class="rp-intro">${esc(here)} <small class="rp-code">(행정동 코드 ${esc(it.code)})</small> · 쇠퇴 지표 ${dy ? `${esc(dy)}년` : '최신 연도'} · 생활 지표는 항목별 기준연도</p>${frag}${sec1}${sec2}${sec3}${sec4}<p class="rp-foot">${esc(BRIEF_FOOT)}</p>`;
   }
@@ -1554,7 +1588,7 @@
     seriesJump, livingIndicators, allIndicators, wantedInd, isAvailable, provenanceHTML, parseHash, toHash, routeHash, childrenOf, leavesOf, leafRoute, resolve, searchEntries, findEntry, searchPick, candMsg, candHTML, suggestEntries, summaryOf, rowOf, tally, sigunguModel, seriesOf, valueAt,
     latestYear, yearsOf, dongRows, dongModel, crossedCount, playYears, sgRow, countOver, overCaption, sidoShare, hasYears, overStd, sparkline, strip, barSVG, scaleTableHTML, glanceHTML, tooltipHTML, legendHTML, liveText, fmt,
     reportSentences, verifyPolished, stdTextOf, olsFit, trendSVG, donutSVG, coverLabel, presentDeviceAI, detectDeviceAI, runDeviceAI, aiDevHTML, AI_APIS, AI_DEV_BTN, AI_LABEL, AI_UNSUPPORTED,
-    gapRows, gapsHTML, reqLineHTML, rowState, BUNDLES, BUNDLE_ALL, bundleList, reorgNote, REORG, ageText, WATER_GRADES, WATER_EDGES, waterGrade, waterStyle, waterTipHTML, waterNoteHTML, waterAutoHTML, briefHTML, onepageHTML, fragPanelHTML, fragLinkHTML, fragFromParam, briefMailto, reportModeHTML, stdLineOf, BRIEF_HEAD, BRIEF_FOOT, REPORT_MODES };
+    gapRows, gapsHTML, reqLineHTML, rowState, BUNDLES, BUNDLE_ALL, bundleList, reorgNote, REORG, ageText, WATER_GRADES, WATER_EDGES, waterGrade, waterStyle, waterTipHTML, waterNoteHTML, waterAutoHTML, briefHTML, onepageHTML, fragPanelHTML, fragLinkHTML, fragFromParam, briefMailto, dongReview, reportModeHTML, stdLineOf, BRIEF_HEAD, BRIEF_FOOT, REPORT_MODES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
   window.RenewMap = api;
@@ -2367,6 +2401,17 @@
       reportKey = null; renderReport(c.v, c.m, c.it); report.querySelector('.rp-snap button')?.focus({ preventScroll: true });
     }
     else if (b.dataset.fragSentence !== undefined || b.hasAttribute('data-frag-all')) copyFrag(b);
+    else if (b.hasAttribute('data-open-dong-review')) {
+      const details = report.querySelector('#whyDongReview');
+      if (details) { details.open = true; details.querySelector('summary').focus(); }
+    }
+    else if (b.hasAttribute('data-dong-review-txt')) {
+      const cur = currentDong(), brief = cur && docFor(cur.v, cur.m, cur.it).brief;
+      if (!brief) return;
+      const data = dongReview(brief);
+      const text = [data.title, ...data.rows.map(([label, value]) => `${label} — ${value}`), data.sourceUrl].filter(Boolean).join('\n');
+      DG.saveBytes(`${brief.code8}_${DG.safeName(brief.dongName)}_검토메모.txt`, new TextEncoder().encode(text), 'text/plain;charset=utf-8');
+    }
     else if (b.hasAttribute('data-frag-hwpx')) fragHwpx();
     else if (b.hasAttribute('data-frag-print')) printFrag();
     else if (b.dataset.copySentence !== undefined) copySentence(b);

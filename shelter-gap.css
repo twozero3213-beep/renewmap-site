@@ -1,0 +1,30 @@
+/* 쉼터 빈틈 칸: 공통 꾸밈은 department.css, 여기는 이 칸에만 있는 것 */
+.sg-table { position: relative; max-height: 60vh; overflow: auto; margin-block: 8px; }   /* 긴 목록은 칸 안에서만 스크롤 */
+.sg-table table { width: 100%; border-collapse: collapse; }
+.sg-table caption { text-align: left; padding-block: 6px; font-weight: 650; }
+.sg-table :is(th, td) { padding: 7px 8px; text-align: left; border-bottom: 1px solid #d4dad6; vertical-align: top; }
+.sg-table thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.sg-half { font-weight: 700; color: #8a3a28; }
+.sg-below { color: #6b4b00; }
+.sg-ok { color: #47534e; }
+.sg-check { color: #47534e; font-style: italic; }
+.sg-state { display: block; font-size: .92em; }
+.sg-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.sg-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 650; }
+.sg-sort select { min-height: 44px; }
+.sg-status { margin: 4px 0 0; color: #47534e; }
+.sg-more { min-height: 44px; padding: 0 14px; margin-top: 4px; }
+.sg-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 650; }
+.department .sg-toggle input { width: 20px; min-height: 20px; height: 20px; }
+#shelterGap { scroll-margin-top: 24px; }
+#shelterGap > .dept-hint, .sg-coverage { white-space: pre-line; }
+.sg-table a { display: inline-block; min-height: 44px; padding-block: 8px; box-sizing: border-box; }
+@media (max-width: 620px) {
+  .sg-table { max-height: none; overflow: visible; }
+  .sg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sg-table :is(table, tbody, tr, th, td, caption) { display: block; width: auto; }
+  .sg-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 6px 0; line-height: 1.4; border-bottom: 1px solid #d4dad6; }
+  .sg-table tr > :is(th, td:nth-child(2), td:last-child) { grid-column: 1 / -1; }   /* 동 이름·65세 이상·그늘막 줄은 한 줄 전체, 무더위·한파는 나란히 */
+  .sg-table :is(th, td) { border: 0; padding: 0; }
+  .sg-table td[data-label]::before { content: attr(data-label) " "; font-weight: 700; color: #47534e; }
+}

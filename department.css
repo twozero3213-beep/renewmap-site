@@ -20,13 +20,23 @@
 .department :is(a, button, input, select, summary) { scroll-margin-block: 24px 105px; }
 #deptDetailTitle, #shade-plan { scroll-margin-top: 24px; }
 .dept-card strong { color: #085760; font-size: 1.1rem; }
-.dept-actions a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.dept-actions a { display: inline-block; box-sizing: border-box; padding-block: 8px; min-height: 44px; overflow-wrap: break-word; }
+.department time { white-space: nowrap; }
 #deptMap { min-height: 320px; background: #eef2ec; border-radius: 8px; margin-bottom: 8px; }
 .dept-detail { margin-top: 14px; }
+.dept-detail-heading { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.dept-detail-heading h2 { margin: 0; }
+#deptDetailRule, #deptEvidenceRule { white-space: pre-line; }
+#deptEvidence { margin-bottom: 12px; }
+#deptEvidence summary { min-height: 44px; padding-block: 8px; cursor: pointer; font-weight: 700; }
+#deptRowOptions { display: grid; gap: 4px; max-width: 24rem; }
+.department #deptRowOptions[hidden] { display: none; }
+.department main:not([data-view="safety"]) .dept-safety-note { display: none; }
 .dept-table { overflow-x: auto; margin-block: 8px; }
 .dept-table table { width: 100%; border-collapse: collapse; }
 .dept-table caption { text-align: left; padding-block: 7px; font-weight: 650; }
 .dept-table :is(th, td) { padding: 8px; text-align: left; border-bottom: 1px solid #d4dad6; }
+.dept-table a { display: inline-block; box-sizing: border-box; padding-block: 8px; min-height: 44px; }
 .dept-conditions { margin-block: 12px 0; }
 .dept-conditions dt { font-weight: 700; }
 .dept-conditions dd { margin: 2px 0 9px; }

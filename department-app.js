@@ -5,12 +5,15 @@
   const role = byId("deptRole"), region = byId("deptArea");
   const status = byId("deptStatus"), mapStatus = byId("deptMapStatus");
   const cards = byId("deptCards"), detail = byId("deptDetail");
+  const rowFilter = byId("deptRowFilter");
   const shade = byId("shade-plan"), form = byId("shadeForm");
+  const shelter = byId("shelterGap");
+  const safetyAnchor = () => ["#shelterGap", "#shade-plan"].includes(location.hash);
   const results = byId("shadeResults"), shadeStatus = byId("shadeStatus"), clear = byId("shadeClear");
   const files = new Map(), cases = [];
   const efficiencyNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
   const showEfficiency = (value) => value > 0 && value < 0.001 ? "0.001 미만" : efficiencyNumber.format(value);
-  let home, areas, boundary, renderVersion = 0, activeButton, example = false;
+  let home, areas, boundary, renderVersion = 0, activeButton, activeCard, example = false;
 
   function element(tag, value) {
     const node = document.createElement(tag);
@@ -21,7 +24,10 @@
   function anchor({ label, href }) {
     const url = new URL(href, location.href);
     if (!["http:", "https:"].includes(url.protocol)) return null;
-    const link = element("a", label);
+    const link = element("a");
+    for (const part of label.split(/(\d{4}-\d{2}-\d{2})/)) {
+      link.append(/^\d{4}-\d{2}-\d{2}$/.test(part) ? element("time", part) : part);
+    }
     link.href = url.href;
     if (url.origin !== location.origin) link.rel = "noopener noreferrer";
     return link;
@@ -59,28 +65,65 @@
     return files.get(path);
   }
 
-  function showDetail(card, button) {
+  function writeUrl(cardId, filterId) {
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({ view: role.value, area: region.value });
+    if (cardId) url.searchParams.set("card", cardId);
+    if (cardId === "overlap" && filterId && filterId !== "two") url.searchParams.set("fields", filterId);
+    if (safetyAnchor() && role.value !== "safety") url.hash = "";
+    if (url.href !== location.href) history.replaceState(null, "", url);
+  }
+
+  function refreshSelection() {
+    const state = new URLSearchParams(location.search);
+    return show(state.get("card"), false, state.get("fields"));
+  }
+
+  function drawTable(card) {
+    const filter = card.filters?.find((item) => item.id === rowFilter.value);
+    const rows = filter ? filter.rows : card.rows || [];
+    byId("deptDetailTable").hidden = !rows.length;
+    byId("deptDetailCaption").textContent = card.label + (filter ? " · " + filter.label + " " + rows.length + "곳" : " 상세");
+    byId("deptDetailHead").replaceChildren(...(rows.length ? [row(card.headers, true)] : []));
+    byId("deptDetailRows").replaceChildren(...rows.map((values) => row(values)));
+    const empty = filter && card.rows.length > 0 && !rows.length;
+    byId("deptEmpty").hidden = !empty;
+    byId("deptEmpty").textContent = empty ? "이 조건으로 확인된 행정동이 없습니다." : "";
+    writeUrl(card.id, filter?.id);
+  }
+
+  rowFilter.addEventListener("change", () => drawTable(activeCard));
+
+  function showDetail(card, button, focus = true, filterId) {
     activeButton?.setAttribute("aria-pressed", "false");
     activeButton = button;
+    activeCard = card;
     button.setAttribute("aria-pressed", "true");
     const title = byId("deptDetailTitle");
     title.textContent = card.label + " 근거";
     byId("deptDetailBasis").textContent = card.basis;
-    byId("deptDetailRule").textContent = card.rule;
+    const rule = card.rule.replace(/\. (?=[가-힣A-Za-z0-9])/g, ".\n");
+    const evidence = byId("deptEvidence");
+    evidence.hidden = !card.sources;
+    evidence.open = false;
+    byId("deptDetailRule").hidden = Boolean(card.sources);
+    byId("deptDetailRule").textContent = card.sources ? "" : rule;
+    byId("deptEvidenceRule").textContent = card.sources ? rule : "";
+    byId("deptSourceLinks").replaceChildren(...(card.sources || []).map(sourceLink).filter(Boolean));
     byId("deptDetailLinks").replaceChildren(...card.links.map(sourceLink).filter(Boolean));
-    const hasRows = Boolean(card.rows?.length);
-    byId("deptDetailTable").hidden = !hasRows;
-    byId("deptDetailCaption").textContent = card.label + " 상세";
-    byId("deptDetailHead").replaceChildren(...(hasRows ? [row(card.headers, true)] : []));
-    byId("deptDetailRows").replaceChildren(...(hasRows ? card.rows.map((values) => row(values)) : []));
+    byId("deptRowOptions").hidden = !card.filters || !card.rows.length;
+    rowFilter.replaceChildren(...(card.filters || []).map((item) => new Option(item.label + " (" + item.rows.length + "곳)", item.id)));
+    if (card.filters?.some((item) => item.id === filterId)) rowFilter.value = filterId;
+    drawTable(card);
     detail.hidden = false;
-    title.focus();
+    if (focus) title.focus();
   }
 
   function makeCard(card) {
     const button = element("button");
     button.className = "dept-card";
     button.type = "button";
+    button.dataset.card = card.id;
     button.setAttribute("aria-controls", "deptDetail");
     button.setAttribute("aria-pressed", "false");
     button.append(element("span", card.label), element("strong", card.value), element("small", card.basis));
@@ -94,7 +137,8 @@
     detail.hidden = true;
     activeButton.setAttribute("aria-pressed", "false");
     activeButton.focus();
-    activeButton = null;
+    activeButton = activeCard = null;
+    writeUrl();
   });
 
   function updateMap(area) {
@@ -107,57 +151,93 @@
       area.name + " 경계를 표시했습니다.";
   }
 
-  async function show() {
+  async function show(cardId, focus = false, filterId) {
     if (!areas) return;
     const area = areas.get(region.value), view = role.value;
     const safety = view === "safety";
     const version = ++renderVersion;
-    const url = new URL(location.href);
-    url.search = new URLSearchParams({ view, area: area.code });
-    history.replaceState(null, "", url);
+    writeUrl(cardId, filterId);
+    byId("main").dataset.view = view;
+    byId("deptRetry").hidden = true;
     status.textContent = area.name + " 공개자료를 불러오고 있습니다.";
     detail.hidden = true;
-    activeButton = null;
+    activeButton = activeCard = null;
     cards.replaceChildren();
     cards.setAttribute("aria-busy", "true");
     shade.hidden = !safety;
+    shelter.hidden = !safety;
     updateMap(area);
-    const mapHref = model.explore(area.code, safety ? "?layer=safety" : "?ind=DECLINE_MET_COUNT");
+    const indicator = { renewal: "DECLINE_MET_COUNT", budget: "DECLINE_MET_COUNT", construction: "PARK_AREA_PER_CAPITA", transport: "BUS_STOP_DENSITY" };
+    const mapHref = model.explore(area.code, safety ? "?layer=safety" : "?ind=" + indicator[view]);
     byId("deptMapLink").href = mapHref;
-    const actions = safety ? [
+    const localCard = (id, label) => ({ label, href: "department.html?view=" + view + "&area=" + area.code + "&card=" + id });
+    const actions = { safety: [
+      { label: "행정동별 쉼터 빈틈 보기", href: "#shelterGap" },
       { label: "폭염 점검·조치와 월간 보고에서 구·군 고르기", href: "field/heat.html" },
       { label: "부산 전체 생활환경 현장 인계 열기", href: "field/livability.html#lifePendingTitle" },
       { label: "현장 사진 기록", href: "field/index.html" },
       { label: "그늘막 설치안 비교", href: "#shade-plan" },
-    ] : [
+    ], renewal: [
+      model.triageLink(area.code),
+      { label: "부산 생활환경 현장 점검과 인계", href: "field/livability.html" },
       { label: "공모 요건과 지원 사업", href: "programs.html" },
       { label: "주소를 입력해 구역과 건물 비교", href: "field/redev.html" },
       { label: "빈집·유휴공간 살피기", href: "field/idle.html" },
-      { label: "법정동을 골라 연도별 건물 나이 보기", href: "time4d.html" },
-      { label: "예산 우선 검토 지도", href: "budget.html" },
-    ];
-    byId("deptActions").replaceChildren(...actions.map(sourceLink));
-    let values, partial;
+      localCard("age", "법정동별 건물 나이 근거 보기"),
+      model.districtBudget(area.code),
+    ], construction: [
+      localCard("walk", "공개 보행 구간에서 현장 점검 시작"),
+      { label: "생활권의 도시공원 지도", href: mapHref },
+      { label: "부산 전체 생활환경 현장 인계", href: "field/livability.html#lifePendingTitle" },
+    ], transport: [
+      { label: "행정동별 정류장 밀도 지도", href: mapHref },
+      localCard("pedestrian", "보행노인 사고 다발지역 자료"),
+      localCard("walk", "현장 통행을 확인할 보행 구간"),
+    ], budget: [
+      localCard("overlap", "같은 동에서 확인한 분야 대조"),
+      model.districtBudget(area.code), model.triageLink(area.code),
+    ] };
+    byId("deptActions").replaceChildren(...actions[view].map(sourceLink));
+    let values, partial, shelterReady;
+    const district = area.code !== model.city;
     if (safety) {
+      shelterReady = window.RenewShelterGap?.render(area.code, refreshSelection) || Promise.resolve(false);
       const catalog = await get("livability_busan.json");
       partial = !catalog;
       values = model.safetyCards(home, catalog, area);
-    } else {
-      const district = area.code !== model.city;
+    } else if (view === "renewal") {
       const [buildings, index, emd, living, glance, vacant, outlines] = await Promise.all([
         get("dashboard.json"), get("national/index.json"), district && get("national/emd/" + area.code + ".json"),
         district && get("national/living/" + area.code + ".json"), !district && get("national/glance.json"), get("vacant_busan.json"),
         get("bldg_outline/index.json"),
       ]);
-      partial = !buildings || !index || !vacant || (district ? !emd || !living : !glance);
+      partial = !buildings || !index || !vacant || !outlines || (district ? !emd || !living : !glance);
       values = model.renewalCards({ buildings, index, emd, living, glance, vacant, outlines }, area);
+    } else if (view === "budget") {
+      const [budget, triage, livingIndex] = await Promise.all([get("national/budget.json"), get("national/redev_triage.json"), get("national/living/index.json")]);
+      values = model.budgetCards({ budget, triage, livingIndex }, area);
+      partial = !budget || !triage || !livingIndex;
+    } else {
+      const [catalog, living, livingIndex] = await Promise.all([get("livability_busan.json"),
+        district && get("national/living/" + area.code + ".json"), get("national/living/index.json")]);
+      values = model.fieldWorkCards({ home, catalog, living, livingIndex }, area, view);
+      partial = !catalog || !livingIndex || (district && !living);
     }
     if (version !== renderVersion) return;
     cards.replaceChildren(...values.map(makeCard));
     cards.removeAttribute("aria-busy");
-    status.textContent = area.name + " · " + role.selectedOptions[0].textContent + " 공개자료" +
-      (partial ? " · 불러오지 못한 자료가 있습니다. 지역을 다시 선택하면 요청합니다." : "");
-    if (location.hash === "#shade-plan" && safety && version === 1) shade.scrollIntoView();
+    const scopeLabel = area.name + " · " + role.selectedOptions[0].textContent + " 공개자료";
+    status.textContent = scopeLabel +
+      (partial ? " · 일부 자료를 불러오지 못했습니다." : "");
+    byId("deptRetry").hidden = !partial;
+    const selected = values.findIndex((card) => card.id === cardId);
+    if (selected >= 0) showDetail(values[selected], cards.children[selected].firstElementChild, focus, filterId);
+    else if (cardId) writeUrl();
+    if (safetyAnchor() && safety && version === 1) byId(location.hash.slice(1)).scrollIntoView();
+    if (shelterReady && !(await shelterReady) && version === renderVersion) {
+      status.textContent = scopeLabel + " · 일부 자료를 불러오지 못했습니다.";
+      byId("deptRetry").hidden = false;
+    }
   }
 
   async function showMap() {
@@ -172,7 +252,7 @@
       onEachFeature: (feature, layer) => {
         layer.on("click", () => {
           region.value = feature.properties.code;
-          void show();
+          void refreshSelection();
         });
         layer.bindTooltip(element("span", areas.get(feature.properties.code).name));
       } }).addTo(map);
@@ -232,23 +312,29 @@
   });
 
   async function start() {
+    byId("deptRetry").hidden = true;
     home = await get("home_dashboard.json");
     if (!home) {
-      status.textContent = "부산 공개자료를 불러오지 못했습니다. 새로고침하거나 부산 동네 지도를 이용할 수 있습니다.";
+      status.textContent = "부산 공개자료를 불러오지 못했습니다. 다시 불러오거나 부산 동네 지도를 이용할 수 있습니다.";
+      byId("deptRetry").hidden = false;
       role.disabled = true;
       return;
     }
     areas = new Map(home.areas.filter((area) => area.sido === "부산광역시").map((area) => [area.code, area]));
     const params = new URLSearchParams(location.search);
-    role.value = params.get("view") === "renewal" ? "renewal" : "safety";
+    const requestedView = params.get("view");
+    role.value = [...role.options].some((option) => option.value === requestedView) ? requestedView :
+      safetyAnchor() ? "safety" : "renewal";
     for (const area of areas.values()) region.add(new Option(area.name, area.code));
     region.value = areas.has(params.get("area")) ? params.get("area") : "21090";
     region.disabled = false;
-    role.addEventListener("change", show);
-    region.addEventListener("change", show);
-    void show();
+    role.disabled = false;
+    role.addEventListener("change", () => show());
+    region.addEventListener("change", refreshSelection);
+    void show(params.get("card"), true, params.get("fields"));
     void showMap();
   }
 
+  byId("deptRetry").addEventListener("click", () => areas ? refreshSelection() : start());
   void start();
 })();

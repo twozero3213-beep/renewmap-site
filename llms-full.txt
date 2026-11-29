@@ -39,7 +39,8 @@
 
 ### 도구
 
-- [부산 부서별 업무 보기 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/department.html): 부산 재난안전과·도시재생과의 공개 지표와 근거를 확인하고 지도, 현장 점검과 공모 검토를 엽니다.
+- [부산 부서별 업무 보기 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/department.html): 부산 구·군의 도시재생, 건설, 교통, 기획예산, 재난안전 업무에 쓰는 동네 지표와 공개자료를 확인하고 지도와 현장 점검을 엽니다.
+- [정비 검토 3축 보기 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/triage.html): 부산·울산·경남 읍·면·동의 도시재생 쇠퇴 3요건, 이주 부담 신호와 위치가 확인된 정비사업을 출처·기준일과 함께 살펴봅니다.
 - [현장 사진 기록 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/field/): 현장 사진에 위치·오차와 그 행정동의 공공 통계·리뉴맵 계산값(출처·기준일)을 붙여 사진대지(한글)·CSV·GeoJSON으로 받습니다. 기록과 사진은 이 기기에 저장됩니다. 로그인·설치 없이 씁니다.
 - [대상지 계산 · 노후주거지정비·재개발 요건 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/field/redev.html): 사업 대상지의 주소 목록(번지)을 붙여 넣으면 부산 254개 동의 건물마다 건축물대장과 맞춰, 20년 넘은 건물 비율과 노후주거지정비 신청요건·주택정비형 재개발 입안요건을 기준 원문과 함께 계산합니다. 건물별 표(CSV), 한글 1쪽, 구역 경계 초안(SHP)으로 받습니다. 참고용 계산입니다. 판단은 구청·담당 기관이 합니다.
 - [부산 생활환경 점검 | 리뉴맵](https://twozero3213-beep.github.io/renewmap-site/field/livability.html): 부산 보행 단절·보차 미분리 구간과 화장실, 돌봄·주민공간을 살피고 현장 확인·조치·재확인 이력을 기록합니다.
@@ -133,7 +134,7 @@
 - EMERGENCY_BELL_PER_KM2: 안전비상벨 밀도 (개/㎢)
 - ELDERLY_PED_ACCIDENT_ZONES: 보행노인 교통사고 다발지역 수 (곳)
 - ELDERLY_LIVING_ALONE: 독거노인 수 (명)
-- STD_SHORTFALL_COUNT: 공식 기준 해당 항목 수(하한) (개)
+- STD_SHORTFALL_COUNT: 쇠퇴·생활 기준 해당 항목 수(하한) (개)
 - RENT_COUNT_3M: 전월세 계약 건수(최근 3개월) (건)
 - RENT_SH_COUNT_3M: 단독·다가구 전월세 계약 건수(최근 3개월) (건)
 - TRADE_APT_COUNT_3M: 아파트 매매 거래 건수(최근 3개월) (건)
@@ -264,7 +265,7 @@
 공개 파일이며 필드는 예고 없이 바뀔 수 있습니다. 인용은 snapshot_hash로 고정하세요. 지문이 없는 파일은 index.json의 snapshot_hash와 generated_at으로 고정하세요. 같은 목록: https://twozero3213-beep.github.io/renewmap-site/data-files.json
 
 - biz_unmatched.json (576바이트): 최상위 array; generated_at 없음; snapshot_hash 없음
-- budget.json (346,817바이트): 최상위 title, note, signals, sources, sido, sgg, fields, dongs; generated_at 없음; snapshot_hash 없음
+- budget.json (338,654바이트): 최상위 title, note, signals, sources, sido, sgg, fields, dongs; generated_at 없음; snapshot_hash 없음
 - crossing_soon.json (3,903바이트): 최상위 basis, threshold, base_year, rows; generated_at 없음; snapshot_hash 없음
 - designations.json (200,720바이트): 최상위 generated_at, snapshot_hash, source, counts, note, items; generated_at 2026-11-13T17:44:06+09:00; snapshot_hash 43ddb0b165c5984cc52f29bee6c6177de09c7a611088bc6726748872ee7bdc92
 - dong_extra.json (555바이트): 최상위 array; generated_at 없음; snapshot_hash 없음
@@ -281,9 +282,11 @@
 - rank_top.json (3,944바이트): 최상위 generated_from, scores_generated_at, rule_version, note, lists; generated_at 없음; snapshot_hash 없음
 - realestate.json (1,962,064바이트): 최상위 generated_at, snapshot_hash, source, note, sigungu, unmatched; generated_at 2026-11-07T12:18:14+09:00; snapshot_hash e828b2ecdcbbf3950b90754e63265b0f88a695fb384dde6cb64f966aeda0dd1a
 - redev_national.json (1,511,634바이트): 최상위 generated_at, snapshot_hash, source, indicators, sigungu, unmatched; generated_at 2026-11-09T02:04:00+09:00; snapshot_hash 5cac8f1b8b661f1ad67a1f874a3d561b180aa8620dab269898131b24dacf7943
+- redev_triage.json (185,372바이트): 최상위 generated_at, rule_version, note, legal, cell_id_pattern, aged, burden, readings …; generated_at 2026-11-30T03:59:00+09:00; snapshot_hash 없음
 - ref_lines.json (9,929바이트): 최상위 kind, names, indicators; generated_at 없음; snapshot_hash 없음
 - scores.json (2,516,413바이트): 최상위 generated_at, rule_version, decision, method, sources, crime_unmatched, dongs; generated_at 2026-11-23T03:13:59+09:00; snapshot_hash 없음
 - scores_range.json (1,051,212바이트): 최상위 generated_at, rule_version, sensitivity, dongs; generated_at 2026-11-23T03:13:59+09:00; snapshot_hash 없음
+- shelter_gap.json (55,059바이트): 최상위 generated_at, rule_version, note, ratio, count, aged_rule, states, held_gu …; generated_at 2026-11-30T04:28:45+09:00; snapshot_hash 없음
 - water_auto.json (21,944바이트): 최상위 source, latest, cur, prev, note, sites; generated_at 없음; snapshot_hash 없음
 - water_quality.json (204,974바이트): 최상위 source, year, note, points; generated_at 없음; snapshot_hash 없음
 - https://twozero3213-beep.github.io/renewmap-site/data/national/emd/{시군구코드5}.json (252개): 파일마다 지문이 없어 index.json 지문으로 고정; generated_at 2026-11-20T23:24:31+09:00; snapshot_hash 4624f2ac4361e40535af1e259169c63f880c723f3391e8e81cd9f74fb7217a01

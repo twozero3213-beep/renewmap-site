@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <script src="frame-guard.js"></script>
+  <title>정비 검토 3축 보기 | 리뉴맵</title>
+  <meta name="description" content="부산·울산·경남 읍·면·동의 도시재생 쇠퇴 3요건, 이주 부담 신호와 위치가 확인된 정비사업을 출처·기준일과 함께 살펴봅니다.">
+  <link rel="canonical" href="https://twozero3213-beep.github.io/renewmap-site/triage.html">
+  <meta property="og:url" content="https://twozero3213-beep.github.io/renewmap-site/triage.html">
+  <meta property="og:title" content="정비 검토 3축 보기 | 리뉴맵">
+  <meta property="og:description" content="쇠퇴 3요건, 이주 부담 신호와 위치가 확인된 정비사업을 출처·기준일과 함께 살펴봅니다.">
+  <meta property="og:image" content="https://twozero3213-beep.github.io/renewmap-site/og.png?v=20261123">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="department.css">
+  <link rel="stylesheet" href="triage.css">
+  <script defer src="site.js?v=20261122-r24"></script>
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script defer src="triage.js"></script>
+  <script defer src="triage-app.js"></script>
+</head>
+<body class="department">
+<main class="wrap" id="main">
+  <nav aria-label="관련 화면"><a href="index.html">리뉴맵 홈</a> · <a id="triDepartment" href="department.html?view=renewal">부산 도시재생과 업무 보기</a> · <a href="budget.html">예산 우선 검토</a></nav>
+  <h1>정비 검토 3축 보기</h1>
+  <p>동네별로 <strong>쇠퇴 3요건</strong>(도시재생법 시행령 제17조), <strong>이주 부담 신호</strong>, <strong>위치가 확인된 정비사업</strong>을 함께 살펴봅니다. 집수리·생활시설 개선·정비 방식을 비교할 때 쓰는 참고 자료입니다.</p>
+  <div class="dept-filters">
+    <label>시·도 <select id="triSido" disabled></select></label>
+    <label>구·군 <select id="triArea" disabled></select></label>
+  </div>
+  <p id="triStatus" class="dept-hint" role="status">정비 검토 3축 자료를 불러오고 있습니다.</p>
+  <noscript><p>이 화면을 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <div class="dept-grid tri-grid">
+    <section class="dept-panel" aria-labelledby="triSumTitle">
+      <h2 id="triSumTitle">묶음별 읍·면·동 <span class="dept-hint">(누르면 표가 걸러집니다)</span></h2>
+      <ul id="triSummary" class="dept-cards"></ul>
+    </section>
+    <section class="dept-panel" aria-labelledby="triMapTitle">
+      <h2 id="triMapTitle">동별 지도</h2>
+      <div id="triMap" aria-hidden="true"></div>
+      <p id="triMapStatus" class="dept-hint">구·군을 고르면 읍·면·동 경계를 묶음 색으로 그립니다.</p>
+    </section>
+  </div>
+
+  <section class="dept-panel dept-detail" aria-labelledby="triTableTitle">
+    <h2 id="triTableTitle">읍·면·동별 신호</h2>
+    <p class="dept-hint">표지 기호: ● 해당 · ○ 해당 안 함 · △ 추가확인 · – 자료 없음. '고령·참고'는 법정 요건이 아니라 묶음에 세지 않습니다. 동 이름을 누르면 값과 기준이 펼쳐집니다.</p>
+    <div class="dept-table tri-table" tabindex="0" role="region" aria-labelledby="triCaption">
+      <table>
+        <caption id="triCaption">선택한 범위의 읍·면·동</caption>
+        <thead><tr><th scope="col">읍·면·동</th><th scope="col">묶음(참고)</th><th scope="col">쇠퇴 3요건</th><th scope="col">이주 부담</th><th scope="col">위치 확인 정비사업</th></tr></thead>
+        <tbody id="triRows"></tbody>
+      </table>
+    </div>
+    <p id="triMore" class="dept-hint" hidden>표 안에서 아래로 내리면 더 있습니다.</p>
+  </section>
+  <details class="dept-panel dept-detail">
+    <summary class="tri-sum">기준·묶음 규칙·버전</summary>
+    <div class="tri-rules" id="triRules"></div>
+  </details>
+  <details class="dept-panel dept-detail">
+    <summary class="tri-sum">출처와 한계</summary>
+    <ul id="triSources"></ul>
+    <ul id="triLimits" class="dept-hint"></ul>
+  </details>
+  <p class="dept-hint">이어서 보기: <a href="budget.html">예산 우선 검토</a> · <a href="field/redev.html">대상지 근거표</a> · <a href="biz.html">사업성 간이 계산</a> · <a href="programs.html">공모 요건과 지원 사업</a></p>
+</main>
+</body>
+</html>
