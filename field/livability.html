@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <script src="../frame-guard.js"></script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://twozero3213-beep.github.io/renewmap-site/field/livability.html">
+  <meta name="description" content="부산 보행 단절·보차 미분리 구간과 화장실, 돌봄·주민공간을 살피고 현장 확인·조치·재확인 이력을 기록합니다.">
+  <meta property="og:url" content="https://twozero3213-beep.github.io/renewmap-site/field/livability.html">
+  <meta property="og:title" content="부산 생활환경 점검 | 리뉴맵">
+  <meta property="og:description" content="부산 보행 단절·보차 미분리 구간과 화장실, 돌봄·주민공간을 살피고 현장 확인·조치·재확인 이력을 기록합니다.">
+  <meta property="og:image" content="https://twozero3213-beep.github.io/renewmap-site/og.png?v=20261123">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>부산 생활환경 점검 | 리뉴맵</title>
+  <link rel="stylesheet" href="../pretendard.css">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="livability.css?v=20261129-life">
+  <script src="../site.js?v=20261122-r24" defer></script>
+  <script defer src="../vendor/leaflet/leaflet.js"></script>
+  <script defer src="record.js?v=20261129-city"></script>
+  <script defer src="livability.js?v=20261129-life"></script>
+  <script defer src="livability-app.js?v=20261129-life"></script>
+</head>
+<body class="life">
+<main class="wrap" id="main">
+  <nav aria-label="관련 도구"><a href="../index.html">리뉴맵 홈</a> · <a href="../explore.html#map">우리 동네 지도</a> · <a href="index.html">현장 사진 기록</a></nav>
+  <h1>부산 생활환경 점검</h1>
+  <p>보행이 끊기는 구간, 화장실, 저녁·주말 돌봄과 주민공간을 살펴봅니다.</p>
+  <p class="life-hint">부산 공개자료에서 출처를 확인한 지점입니다. 개방시간과 통행 상태는 방문 전에 확인해 주세요.</p>
+  <noscript><p>지점과 현장 기록을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+  <div class="life-layout">
+    <section class="life-panel" aria-labelledby="lifeBrowseTitle">
+      <h2 id="lifeBrowseTitle">점검 장소 찾기</h2>
+      <div class="life-filters">
+        <label>자료 종류
+          <select id="lifeCategory">
+            <option value="">전체</option>
+            <option value="walk">보행 단절·보차 미분리</option>
+            <option value="toilet">공중화장실</option>
+            <option value="care">돌봄시설</option>
+            <option value="space">주민공간</option>
+          </select>
+        </label>
+        <label>공개 개방 안내
+          <select id="lifeSlot" aria-describedby="lifeSlotHint">
+            <option value="">시간 전체</option>
+            <option value="weekday-evening">평일 18시 이후</option>
+            <option value="sat">토요일</option>
+            <option value="sun">일요일</option>
+          </select>
+        </label>
+        <label class="life-full">이름·구군·주소 검색
+          <input id="lifeQuery" type="search" maxlength="100" autocomplete="off">
+        </label>
+      </div>
+      <p class="life-hint" id="lifeSlotHint">요일 중 운영 안내가 있는 곳을 찾습니다. 상세에서 여는 시간과 예약 마감을 확인하세요.</p>
+      <p class="life-hint" id="lifeCount" role="status">공개 장소를 불러오는 중입니다.</p>
+      <div class="life-browse-view">
+        <ul id="lifeResults" class="life-results"></ul>
+        <div>
+          <div id="lifeMap" role="region" aria-label="부산 생활환경 지점 지도" hidden></div>
+          <p class="life-hint" id="lifeMapNote"></p>
+        </div>
+      </div>
+    </section>
+    <section class="life-panel" aria-labelledby="lifeName">
+      <h2 id="lifeName" tabindex="-1">장소를 선택해 주세요</h2>
+      <div id="lifeDetails" hidden>
+        <p id="lifeOutsideFilter" class="life-hint" hidden>이 장소는 현재 검색 결과에 없습니다. 아래 기록은 이 장소에 연결됩니다.</p>
+        <dl class="life-details">
+          <dt>위치</dt><dd id="lifeAddress"></dd>
+          <dt>지도 표시</dt><dd id="lifePosition"></dd>
+          <dt>공개 안내</dt><dd id="lifeReference"></dd>
+          <dt id="lifeHoursLabel">개방시간</dt><dd id="lifeHours"></dd>
+          <dt id="lifeTermsLabel">이용 조건</dt><dd id="lifeTerms"></dd>
+          <dt>자료 출처</dt><dd><a id="lifeSource" target="_blank" rel="noopener noreferrer">공개 원문 보기 (새 탭)</a></dd>
+          <dt>자료 날짜</dt><dd id="lifeBasis"></dd>
+        </dl>
+        <details id="lifeSupporting" hidden>
+          <summary>위치와 이용 조건의 추가 출처</summary>
+          <ul id="lifeSupportingList"></ul>
+        </details>
+        <h3>현장 확인부터 재확인까지</h3>
+        <p class="life-state" id="lifeState"></p>
+        <p class="life-hint">기록은 이 브라우저에 남습니다. 이름·전화번호·개인 주소는 적지 마세요.</p>
+        <form id="lifeForm" hidden>
+          <fieldset id="lifeFields">
+            <legend id="lifePhase"></legend>
+            <p id="lifePrompt" class="life-hint"></p>
+            <label>실제 확인하거나 조치한 날 <input id="lifeDay" name="day" type="date" required></label>
+            <label id="lifeOutcomeLabel">현장 결과
+              <select id="lifeOutcome" name="outcome" required>
+                <option value="">결과 선택</option>
+                <option value="usable">통행·이용 가능</option>
+                <option value="issue">불편이 있음</option>
+                <option value="unknown">확인 어려움</option>
+              </select>
+            </label>
+            <label>한 줄 기록
+              <textarea id="lifeNote" name="note" rows="2" maxlength="240" required autocomplete="off"></textarea>
+            </label>
+            <button id="lifeSave" type="submit" class="btn">기록 저장</button>
+          </fieldset>
+        </form>
+        <div id="lifeLog" hidden>
+          <h4>이 장소의 기록</h4>
+          <ol id="lifeHistory" class="life-history"></ol>
+        </div>
+      </div>
+      <p id="lifeStatus" role="status" aria-atomic="true"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

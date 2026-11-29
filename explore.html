@@ -108,7 +108,7 @@ document.documentElement.classList.add('js');
 <script src="map.js?v=20261128-audit4" defer></script>
 <!-- 2026-11-22: 안전·재난·기후 층(?layer=safety). map.js가 지도를 만들면 층 단추를, 동 카드를 그리면 동 묶음을 붙인다 -->
 <script src="safety-layer.js?v=20261129-facility-check" defer></script>
-<script src="explore-layout.js?v=20261129-facility-check" defer></script>
+<script src="explore-layout.js?v=20261129-life" defer></script>
 <script src="workspace.js?v=20261128-r95-2" defer></script>
 <script src="report.js?v=20261121-r16" defer></script>
 <link rel="stylesheet" href="rm6.css?v=20261122-r24">
@@ -167,6 +167,7 @@ document.documentElement.classList.add('js');
             <!-- r16: 지역 바로가기 줄(hero-regions)은 '자료 범위 보기'(작업공간 첫 줄, data.html) 한 곳으로 옮겼다(뜻이 잘 안 잡히는 줄이 첫 화면에 섞였다) -->
           </form>
           <p class="hero-search-msg" id="safetyLinkStatus" role="status" hidden></p>
+          <p id="lifeExploreLink" class="sl-note"><a href="field/livability.html">부산 생활환경 점검</a></p>
           <details id="facilityPicker" class="sl-picker" hidden>
             <summary>개별 시설 찾기</summary>
             <p id="facilityLoadStatus" class="sl-note" role="status"></p>

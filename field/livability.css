@@ -1,0 +1,42 @@
+.life { color: #17221f; background: #f6f5f2; word-break: keep-all; }
+.life .wrap { max-width: 1240px; padding-block: 26px 54px; }
+.life nav { margin-block-end: 18px; }
+.life h1 { margin-block: 0 8px; }
+.life h2, .life h3, .life h4 { margin-block: 0 12px; }
+.life p { margin-block: 0 12px; }
+.life a { color: #085760; }
+.life :focus-visible { outline: 3px solid #085760; outline-offset: 3px; }
+.life-layout { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.life-panel { display: grid; gap: 10px; background: white; border: 1px solid #d4dad6; border-radius: 12px; padding: 20px; min-width: 0; }
+.life-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.life-full { grid-column: 1 / -1; }
+.life label { display: grid; gap: 5px; font-weight: 600; }
+.life :is(input, textarea, select) { box-sizing: border-box; border: 1px solid #788980; border-radius: 7px; width: 100%; min-width: 0; min-height: 42px; padding: 8px; color: inherit; background: #fff; font: inherit; }
+.life-results, .life-history { display: grid; gap: 6px; margin-block: 0 12px; }
+.life-results { padding: 0; list-style: none; max-height: 370px; overflow: auto; }
+.life-results button { display: grid; gap: 2px; width: 100%; min-height: 44px; text-align: left; border: 1px solid #788980; color: #17221f; background: #fff; padding: 8px 10px; border-radius: 7px; cursor: pointer; font: inherit; }
+.life-results button[aria-current="true"] { border-color: #085760; background: #e5f1f2; }
+.life-results button small { color: #47534e; }
+.life-hint, .life #lifeMapNote { color: #47534e; }
+#lifeMap { height: 280px; min-width: 0; background: #eef2ec; border-radius: 8px; }
+.life #lifeMapNote { margin-block-start: 6px; }
+.life-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 12px; margin-block: 0 18px; }
+.life-details dt { font-weight: 650; }
+.life-details dd { margin: 0; overflow-wrap: anywhere; }
+#lifeSupporting { margin-block: 0 14px; }
+.life-state { display: inline-block; background: #e5f1f2; color: #174b4b; border-radius: 5px; padding: 4px 8px; font-weight: 650; }
+.life fieldset { margin: 0 0 18px; padding: 14px; border: 1px solid #788980; border-radius: 8px; min-width: 0; }
+.life legend { font-weight: 700; padding-inline: 3px; }
+.life fieldset label { margin-block-end: 10px; }
+.life .btn { color: white; background: #085760; }
+.life-history { padding-inline-start: 22px; }
+.life-history li { border-block-end: 1px solid #d4dad6; padding-block: 7px; overflow-wrap: anywhere; }
+.life-history li p { margin: 3px 0; white-space: pre-wrap; }
+.life [hidden] { display: none; }
+@media (min-width: 1100px) {
+  .life-browse-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 800px) {
+  .life-layout { grid-template-columns: 1fr; }
+  .life-panel { padding: 14px; }
+}

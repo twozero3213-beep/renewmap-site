@@ -1,0 +1,589 @@
+{
+  "revision": "2026-11-29",
+  "sites": [
+    {
+      "id": "busan-walk-gijang-imrang-mundong",
+      "category": "walk",
+      "name": "임랑해수욕장~문동리 해안길",
+      "district": "기장군",
+      "address": "부산광역시 기장군 장안읍 임랑리~일광읍 문동리 해안 일원",
+      "lat": 35.319182,
+      "lng": 129.264033,
+      "reference": "시의회 감사에서 해안길이 끊겨 인도 없는 일반도로를 경유한다는 지적이 나왔습니다. 담당 부서는 통행이 가능하다고 답변했습니다. 현재 통행 조건과 우회 구간은 현장에서 확인해 주세요.",
+      "source": {
+        "agency": "부산광역시의회 해양도시안전위원회",
+        "title": "제341회 2026년도 행정사무감사 푸른도시국 회의록",
+        "url": "https://council.busan.go.kr/assem/user/assem/minute/printReview.busan?minuteSid=27186#:~:text=%EC%9E%84%EB%9E%91%EC%97%90%EC%84%9C%20%EB%AC%B8%EB%8F%99%EC%9C%BC%EB%A1%9C",
+        "date": "2026-11-10",
+        "dateKind": "회의일"
+      },
+      "relatedSources": [
+        {
+          "title": "부산연구원 수변공간 재창조 방안 그림 V-45",
+          "url": "https://data.bdi.re.kr/PDF/View.do?dir=report&path=RPT_00000000001&savename=20250718131725_22687"
+        },
+        {
+          "title": "기장군 공식 관광 안내 임랑해수욕장",
+          "url": "https://www.gijang.go.kr/index.gijang?menuCd=DOM_000000309002002000"
+        }
+      ],
+      "slots": [],
+      "hours": "",
+      "conditions": "현장 재확인 필요",
+      "position": "임랑해수욕장 행정봉사실 기준점",
+      "positionSource": {
+        "agency": "부산광역시 기장군청",
+        "title": "전국관광지정보표준데이터",
+        "url": "https://www.data.go.kr/data/15021141/standard.do",
+        "address": "장안읍 임랑해안길 51",
+        "kind": "시설 기준점"
+      }
+    },
+    {
+      "id": "busan-walk-gijang-mundong-icheon",
+      "category": "walk",
+      "name": "문동리~이천리 해안길",
+      "district": "기장군",
+      "address": "부산광역시 기장군 일광읍 문동리~이천리 해안 일원",
+      "lat": null,
+      "lng": null,
+      "reference": "시의회 행정사무감사에서 문동에서 이천으로 이어지는 해안도로 단절이 지적됐다. 갈맷길 1-1 명소화 사업 준공 답변도 같은 기록에 있다. 끊기는 지점의 좌표와 우회로 접근성은 확인이 필요하다.",
+      "source": {
+        "agency": "부산광역시의회 해양도시안전위원회",
+        "title": "제341회 2026년도 행정사무감사 푸른도시국 회의록",
+        "url": "https://council.busan.go.kr/assem/user/assem/minute/printReview.busan?minuteSid=27186#:~:text=%EB%AC%B8%EB%8F%99%EC%97%90%EC%84%9C%20%EC%9D%B4%EC%B2%9C%EC%9C%BC%EB%A1%9C",
+        "date": "2026-11-10",
+        "dateKind": "회의일"
+      },
+      "slots": [],
+      "hours": "",
+      "conditions": "현장 재확인 필요"
+    },
+    {
+      "id": "busan-walk-yeongdo-jeoryeong-closure",
+      "category": "walk",
+      "name": "절영해안산책로 하부 공사 구간",
+      "district": "영도구",
+      "address": "부산광역시 영도구 영선동4가 186-100~동삼동 산149-84",
+      "lat": null,
+      "lng": null,
+      "reference": "부산시 1월 공지의 갈맷길 3-3 통제 범위다. 통제 기간은 2027년 2월까지로 예정됐고 일부 구간에 한해 임시 개방이 안내됐다. 영도구는 9월에 구간별 순차 개방 계획을 발표했다. 개방이 확인된 부분과 현재 남은 통제 경계는 구청 확인이 필요하다.",
+      "source": {
+        "agency": "부산광역시 공원여가정책과",
+        "title": "갈맷길 3-3구간 내 공사구간 통행통제 및 부분개방 알림",
+        "url": "https://www.busan.go.kr/galmaetgil/notice01/1716200?curPage=2&srchBeginDt=&srchEndDt=&srchKey=&srchText=",
+        "date": "2026-01-24",
+        "dateKind": "게시일"
+      },
+      "relatedSources": [
+        {
+          "title": "영도구 영선2지구 급경사지 정비사업 주민설명회",
+          "url": "https://www.yeongdo.go.kr/00000/00007/00011.web?amode=view&gcode=1027&idx=333823"
+        },
+        {
+          "title": "영도구 절영해안산책로 일부 구간 임시 개방 알림",
+          "url": "https://www.yeongdo.go.kr/00000/00007/00008.web?amode=view&gcode=1025&idx=330905"
+        }
+      ],
+      "slots": [],
+      "hours": "",
+      "conditions": "공사 통제 공지"
+    },
+    {
+      "id": "busan-walk-geumjeong-geumgang647",
+      "category": "walk",
+      "name": "금강로647번길 일원",
+      "district": "금정구",
+      "address": "부산광역시 금정구 금강로647번길 일원",
+      "lat": null,
+      "lng": null,
+      "reference": "부산광역시 고시 제2026-71호가 보행자우선도로로 지정했다. 보행안전법 제2조제3호에 따른 보차 미분리 구간 유형이다. 지정 경계와 조성사업 이후 현장 상태는 별도 확인이 필요하다.",
+      "source": {
+        "agency": "부산광역시 도시계획국 도로안전과",
+        "title": "금정구 금강로647번길 일원 보행자우선도로 지정 고시",
+        "url": "https://www.busan.go.kr/nbgosi/view?curPage=10&gosiGbn=N&sno=76543",
+        "date": "2026-03-04",
+        "dateKind": "고시일"
+      },
+      "relatedSources": [
+        {
+          "title": "보행안전 및 편의증진에 관한 법률 제2조제3호",
+          "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031180427"
+        }
+      ],
+      "slots": [],
+      "hours": "",
+      "conditions": "보차 미분리 지정"
+    },
+    {
+      "id": "busan-walk-yeongdo-jeoryeong14",
+      "category": "walk",
+      "name": "절영로14번길 일원",
+      "district": "영도구",
+      "address": "부산광역시 영도구 절영로14번길 일원",
+      "lat": null,
+      "lng": null,
+      "reference": "부산광역시 고시 제2025-361호가 보행자우선도로로 지정했다. 보행안전법 제2조제3호에 따른 보차 미분리 구간 유형이다. 지정 이후 상태와 휠체어 통행 폭·단차는 확인이 필요하다.",
+      "source": {
+        "agency": "부산광역시 도시공간계획국 도로안전과",
+        "title": "영도구 절영로14번길 일원 보행자우선도로 지정 고시",
+        "url": "https://www.busan.go.kr/nbgosi/view?conGosiGbn=&curPage=120&gosiGbn=N&sno=74094",
+        "date": "2025-09-17",
+        "dateKind": "고시일"
+      },
+      "relatedSources": [
+        {
+          "title": "보행안전 및 편의증진에 관한 법률 제2조제3호",
+          "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031180427"
+        }
+      ],
+      "slots": [],
+      "hours": "",
+      "conditions": "보차 미분리 지정"
+    },
+    {
+      "id": "toilet-galmaetgil-001",
+      "category": "toilet",
+      "name": "광안리해수욕장 생활문화센터(지하) 공중화장실",
+      "district": "수영구",
+      "address": "부산광역시 수영구 광안해변로 219(광안동)",
+      "lat": 35.15377436,
+      "lng": 129.118533,
+      "hours": "24시",
+      "reference": "갈맷길 2코스 2구간 · 원자료 SHP 1번 레코드",
+      "conditions": "지하에 있습니다. 휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-002",
+      "category": "toilet",
+      "name": "수변공원 제1공중화장실",
+      "district": "수영구",
+      "address": "부산광역시 수영구 민락수변로 95(민락동)",
+      "lat": 35.15473654,
+      "lng": 129.1310683,
+      "hours": "24시",
+      "reference": "갈맷길 2코스 2구간 · 원자료 SHP 2번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-003",
+      "category": "toilet",
+      "name": "수변공원 제2공중화장실",
+      "district": "수영구",
+      "address": "부산광역시 수영구 민락수변로 129(민락동)",
+      "lat": 35.15548856,
+      "lng": 129.1344192,
+      "hours": "24시",
+      "reference": "갈맷길 2코스 2구간 · 원자료 SHP 3번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-012",
+      "category": "toilet",
+      "name": "봉래동 친수공간",
+      "district": "영도구",
+      "address": "부산광역시 영도구 봉래동1가1-2",
+      "lat": 35.094602,
+      "lng": 129.038752,
+      "hours": "24시간",
+      "reference": "갈맷길 3코스 2구간 · 원자료 SHP 12번 레코드",
+      "conditions": "2025-12-31 행정안전부 자료에 남녀 장애인용 대변기가 각각 0기로 등록돼 있습니다. 휠체어 진입 경로는 미확인입니다. 같은 자료의 개방시간 표기는 ‘상시’입니다.",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "accessSource": {
+        "agency": "행정안전부",
+        "title": "행정안전부 공중화장실정보",
+        "url": "https://www.data.go.kr/data/15075531/fileData.do",
+        "date": "2025-12-31",
+        "dateKind": "기준일"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-014",
+      "category": "toilet",
+      "name": "감지해변",
+      "district": "영도구",
+      "address": "부산광역시 영도구 동삼동산19-1",
+      "lat": 35.060493,
+      "lng": 129.0782335,
+      "hours": "24시간",
+      "reference": "갈맷길 3코스 3구간 · 원자료 SHP 14번 레코드",
+      "conditions": "2025-12-31 행정안전부 자료에 남녀 장애인용 대변기가 각각 1기로 등록돼 있습니다. 휠체어 진입 경로는 미확인입니다. 같은 자료의 개방시간 표기는 ‘상시’입니다.",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "accessSource": {
+        "agency": "행정안전부",
+        "title": "행정안전부 공중화장실정보",
+        "url": "https://www.data.go.kr/data/15075531/fileData.do",
+        "date": "2025-12-31",
+        "dateKind": "기준일"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-018",
+      "category": "toilet",
+      "name": "을숙도철새공원(피크닉광장)",
+      "district": "사하구",
+      "address": "부산광역시 사하구 하단동 1207-2",
+      "lat": 35.10733007,
+      "lng": 128.94257996,
+      "hours": "종일개방",
+      "reference": "갈맷길 5코스 1구간 · 원자료 SHP 18번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-019",
+      "category": "toilet",
+      "name": "을숙도철새공원(중앙광장)",
+      "district": "사하구",
+      "address": "부산광역시 사하구 하단동 1207-2",
+      "lat": 35.1139033,
+      "lng": 128.94798326,
+      "hours": "종일개방",
+      "reference": "갈맷길 5코스 1구간 · 원자료 SHP 19번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-023",
+      "category": "toilet",
+      "name": "고동바위공원",
+      "district": "사상구",
+      "address": "부산광역시 사상구 모라동 1359",
+      "lat": 35.18821145,
+      "lng": 128.990298,
+      "hours": "24시간",
+      "reference": "갈맷길 6코스 2구간 · 원자료 SHP 23번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-024",
+      "category": "toilet",
+      "name": "야시곡공원",
+      "district": "사상구",
+      "address": "부산광역시 사상구 모라동 1325",
+      "lat": 35.194774,
+      "lng": 128.994806,
+      "hours": "24시간",
+      "reference": "갈맷길 6코스 2구간 · 원자료 SHP 24번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-072",
+      "category": "toilet",
+      "name": "우암동체육공원",
+      "district": "남구",
+      "address": "부산광역시 남구 우암동 127-89",
+      "lat": 35.12763599,
+      "lng": 129.0726067,
+      "hours": "상시",
+      "reference": "갈맷길 3코스 1구간 · 원자료 SHP 72번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-081",
+      "category": "toilet",
+      "name": "수영강변친수공간",
+      "district": "동래구",
+      "address": "부산광역시 동래구 충렬대로 506",
+      "lat": 35.19410132,
+      "lng": 129.1131021,
+      "hours": "연중무휴",
+      "reference": "갈맷길 8코스 2구간 · 원자료 SHP 81번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [
+        "sat",
+        "sun"
+      ],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "toilet-galmaetgil-181",
+      "category": "toilet",
+      "name": "해운대해수욕장2호",
+      "district": "해운대구",
+      "address": "부산광역시 해운대구 우동 622-26",
+      "lat": 35.15846001,
+      "lng": 129.1578848,
+      "hours": "24",
+      "reference": "갈맷길 2코스 1구간 · 원자료 SHP 181번 레코드",
+      "conditions": "휠체어 진입 경로와 장애인용 화장실 설치 여부 미확인",
+      "slots": [],
+      "source": {
+        "agency": "부산광역시 공원도시과",
+        "title": "부산광역시 갈맷길 화장실정보(SHP)",
+        "url": "https://www.data.go.kr/data/15084238/fileData.do",
+        "date": "2025-10-30",
+        "dateKind": "파일 일자"
+      },
+      "position": "부산시 갈맷길 화장실 자료 지점"
+    },
+    {
+      "id": "busan-care-yeonje-365",
+      "category": "care",
+      "name": "부산광역시육아종합지원센터 365열린시간제 보육",
+      "district": "연제구",
+      "address": "부산광역시 연제구 거제천로 262",
+      "lat": null,
+      "lng": null,
+      "hours": "월~금 18:00~24:00, 토·일·공휴일 09:00~18:00",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "reference": "부산형 365열린시간제 보육 운영표 기준.",
+      "conditions": "부산 거주 6개월~6세 미취학 아동(1·2월생 7세 포함). 평일 야간 전화 예약. 토·일·공휴일은 이용 14일 전부터 전날까지 동백전 앱 예약. 당일은 잔여 정원이 있을 때 전화 확인, 야간 22:30·주말과 공휴일 17:00 마감. 시간당 1,000원. 신정·설과 추석 연휴·노동절 휴무.",
+      "source": {
+        "agency": "부산광역시육아종합지원센터",
+        "title": "부산형365열린시간제어린이집 이용 안내",
+        "url": "https://busan.childcare.go.kr/lbusan/d3_20000/d3_20013/d3_20010/d3_20011.jsp",
+        "date": "2026-11-29",
+        "dateKind": "공개 안내 확인일"
+      }
+    },
+    {
+      "id": "busan-care-sasang-aisup",
+      "category": "care",
+      "name": "아이숲어린이집 365열린시간제 보육",
+      "district": "사상구",
+      "address": "부산광역시 사상구 덕상로 27",
+      "lat": null,
+      "lng": null,
+      "hours": "토·일·공휴일 09:00~18:00",
+      "slots": [
+        "sat",
+        "sun"
+      ],
+      "reference": "사상구 2026년 부산형 365열린시간제 보육 지정 기준.",
+      "conditions": "부산 거주 6개월~6세 미취학 아동(1·2월생 7세 포함). 동백전 앱 사전 예약, 당일은 잔여 정원이 있을 때 전화 확인 후 17:00까지 예약. 시간당 1,000원. 신정·설과 추석 연휴·노동절 휴무.",
+      "source": {
+        "agency": "부산광역시 사상구",
+        "title": "영유아·아동 — 2026년 부산형 365 열린 시간제 어린이집 운영",
+        "url": "https://www.sasang.go.kr/index.sasang?menuCd=DOM_000000103008003002",
+        "date": "2026-11-29",
+        "dateKind": "공개 안내 확인일",
+        "addressUrl": "https://info.childcare.go.kr/info/pnis/search/preview/SummaryInfoSlPu.jsp?STCODE_POP=26530000237&flag=YJ"
+      }
+    },
+    {
+      "id": "busan-space-cityhall-deullak",
+      "category": "space",
+      "name": "부산시청 들락날락",
+      "district": "연제구",
+      "address": "부산광역시 연제구 중앙대로 1001, 부산시청 1층",
+      "lat": null,
+      "lng": null,
+      "hours": "월~금 09:00~19:00, 토·일 10:00~18:00",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "reference": "부산시청 1층 어린이복합문화공간 운영시간.",
+      "conditions": "법정공휴일과 임시휴관일 휴관. 3D 동화체험관은 별도 회차·신청 조건 적용.",
+      "source": {
+        "agency": "부산광역시",
+        "title": "부산시청 들락날락 시설 이용 안내",
+        "url": "https://busan.go.kr/bschild/dnol/view.nm?menuCd=8&olSkey=DNOL0000000000033",
+        "date": "2026-11-29",
+        "dateKind": "공개 안내 확인일"
+      }
+    },
+    {
+      "id": "busan-space-yeongdo-deullak",
+      "category": "space",
+      "name": "영도도서관 들락날락",
+      "district": "영도구",
+      "address": "부산광역시 영도구 함지로79번길 6, 영도도서관 1층 및 지하 1층",
+      "lat": 35.075577,
+      "lng": 129.06647,
+      "hours": "토 09:00~18:00, 일 09:00~17:00. 평일 화~금 1층 09:00~20:00, 지하 1층 09:00~18:00",
+      "slots": [
+        "weekday-evening",
+        "sat",
+        "sun"
+      ],
+      "reference": "영도도서관 1층 어린이자료실과 지하 1층 체험공간별 운영시간.",
+      "conditions": "월요일과 법정공휴일 휴관. 지하 1층 놀이·체험 공간은 12:00~13:00 휴게. 일부 체험은 연령과 회차가 정해져 있으며 단체 예약 또는 현장 접수.",
+      "source": {
+        "agency": "부산광역시",
+        "title": "영도도서관 들락날락 시설 이용 안내",
+        "url": "https://www.busan.go.kr/bschild/dnol/view.nm?menuCd=8&olSkey=DNOL0000000000040",
+        "date": "2026-11-29",
+        "dateKind": "공개 안내 확인일"
+      },
+      "position": "영도도서관 건물 기준점",
+      "positionSource": {
+        "agency": "한국방송통신전파진흥원",
+        "title": "지역별 공공와이파이 현황",
+        "url": "https://www.data.go.kr/data/15168232/fileData.do"
+      }
+    },
+    {
+      "id": "busan-space-seogu-life-culture",
+      "category": "space",
+      "name": "서구 생활문화센터",
+      "district": "서구",
+      "address": "부산광역시 서구 구덕로250번길 6, 부민복합센터 3~4층",
+      "lat": null,
+      "lng": null,
+      "hours": "월~토 09:00~18:00",
+      "slots": [
+        "sat"
+      ],
+      "reference": "부민복합센터 내 서구 생활문화센터 이용 및 대관 안내.",
+      "conditions": "일요일과 공휴일 휴관. 음악연습실·체육활동실 대관은 주민 누구나 방문 신청할 수 있으며 사용료 선납.",
+      "source": {
+        "agency": "부산광역시 서구",
+        "title": "서구 생활문화센터 시설 및 대관 안내",
+        "url": "https://www.bsseogu.go.kr/tour/index.bsseogu?menuCd=DOM_000000302007000000",
+        "date": "2026-05-04",
+        "dateKind": "페이지 수정일"
+      }
+    },
+    {
+      "id": "busan-space-suyeong-domoheon",
+      "category": "space",
+      "name": "도모헌",
+      "district": "수영구",
+      "address": "부산광역시 수영구 황령산로7번길 60",
+      "lat": null,
+      "lng": null,
+      "hours": "화~금·일 10:00~18:00, 토 10:00~20:00",
+      "slots": [
+        "sat",
+        "sun"
+      ],
+      "reference": "부산시 도모헌 시설 이용 안내의 일반 개방시간.",
+      "conditions": "무료 일반 개방. 월요일과 공휴일 휴관. 행사나 임시휴관에 따라 운영시간이 달라질 수 있으며 일부 프로그램은 별도 신청 또는 요금 적용.",
+      "source": {
+        "agency": "부산광역시",
+        "title": "도모헌 이용안내",
+        "url": "https://www.busan.go.kr/domoheon/howtouse",
+        "date": "2026-11-29",
+        "dateKind": "공개 안내 확인일"
+      }
+    }
+  ]
+}
