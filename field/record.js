@@ -9,15 +9,39 @@
   // 대조 항목(선택). 숫자 판정은 하지 않고 본 것만 적는다.
   const ITEMS = ["사용승인일", "주용도", "층수", "연면적", "세대수", "공실·폐가 여부(관찰)", "기타"];
   // 무엇을 봤나(대상 유형). 고정 목록(expert_panel 9-1 4단계)
-  const TARGETS = ["보도", "계단", "옹벽·축대", "공원", "건물 외관", "빈 건물 외관", "주거지 골목", "보안등", "생활시설", "기타"];
+  const TARGETS = ["보도", "계단", "옹벽·축대", "공원", "건물 외관", "빈 건물 외관", "주거지 골목", "보안등", "쉼터", "생활시설", "기타"];
   // 현장 확인 항목: 공공데이터로 확인 못 하는 것(docs/research/redevelopment_literature_2026-10-28.md 3장·4장 ③). 판정이 아니라 본 것을 적는 칸이다
-  const CHECK_TARGETS = ["건물 외관", "빈 건물 외관", "주거지 골목"];
+  // 세부 항목은 팀이 정한 초안이고 법정 기준이나 구청 조사표가 아니다[팀]
   const CHECKS = [
     { id: "road", label: "접도 상태", hint: "건물 앞 길의 폭, 막다른 길인지" },
     { id: "unregistered", label: "무허가 건축물 여부", hint: "건축물대장에 없어 보이는 건물이나 덧지은 부분" },
     { id: "facility", label: "설비 상태", hint: "배관·전선·물받이" },
     { id: "exterior", label: "외관 상태", hint: "벽 균열, 마감 떨어짐" },
+    { id: "rail", label: "손잡이·난간", hint: "있는지, 흔들리거나 끊긴 곳" },
+    { id: "step", label: "발판 상태", hint: "깨짐, 미끄러운 곳, 물 고임" },
+    { id: "lamp", label: "등(조명)", hint: "등이 있는지, 꺼진 등" },
+    { id: "width", label: "폭·쉴 곳", hint: "두 사람이 비켜 갈 수 있는지, 쉴 자리" },
+    { id: "floor", label: "바닥 상태", hint: "깨짐, 물 고임, 턱" },
+    { id: "pass", label: "지나기", hint: "쌓인 물건·세운 차로 좁아진 곳" },
+    { id: "open", label: "열림", hint: "방문했을 때 열려 있었는지, 붙어 있는 안내 시간" },
+    { id: "entry", label: "들어가는 길", hint: "턱·계단, 손잡이" },
+    { id: "inside", label: "안 시설", hint: "의자, 그늘, 냉난방기" },
+    { id: "use", label: "이용 모습", hint: "쓰는 흔적이 있는지. 사람은 적지 않습니다" },
   ];
+  // 대상마다 보여 줄 항목과 순서. 대상을 더할 때는 여기와 TARGETS만 고친다
+  const OLD_ITEMS = ["road", "unregistered", "facility", "exterior"];
+  const CHECK_SETS = {
+    "건물 외관": OLD_ITEMS,
+    "빈 건물 외관": OLD_ITEMS,
+    "주거지 골목": ["road", "floor", "lamp", "pass", "unregistered", "facility", "exterior"],
+    계단: ["rail", "step", "lamp", "width"],
+    쉼터: ["open", "entry", "inside", "use"],
+  };
+  const CHECK_TARGETS = Object.keys(CHECK_SETS);
+  const checkIds = (target) => (CHECK_TARGETS.includes(target) ? CHECK_SETS[target] : []);
+  const checksFor = (target) => checkIds(target).map((id) => CHECKS.find((c) => c.id === id));
+  // 그 기록을 남길 때 화면에 있던 항목. 2026-11-25 전 기록에는 칸이 없어 그때의 네 항목으로 본다(없던 항목을 '확인 안 함'으로 적지 않게)
+  const offeredIds = (rec) => (Array.isArray(rec.check_items) ? rec.check_items : ["건물 외관", "빈 건물 외관", "주거지 골목"].includes(rec.target) ? OLD_ITEMS : []);
   const CHECK_MEMO_MAX = 80;
   const NO_PARCEL = "지번 미확인";
   const GOAL = 30; // 90일 계획의 현장 확인 목표 건수
@@ -189,7 +213,7 @@
     if (photos.length + prevPhotos.length > MAX_PHOTOS) throw new Error(`사진은 한 기록에 ${MAX_PHOTOS}장까지 붙일 수 있습니다.`);
     if (photos.length && input.photoSafe !== true) throw new Error("사진을 붙이기 전에 '얼굴·번호판을 가린 곳을 모두 확인했습니다'를 눌러 주세요.");
     // 현장 확인 항목: 대상 유형이 맞을 때 본 항목만 목록 순서로 남긴다. 사진은 이 기록에 붙인 사진만 가리킨다
-    const checks = !CHECK_TARGETS.includes(target) || !Array.isArray(input.checks) ? [] : CHECKS.map((c) => (input.checks || []).find((x) => x && clean(x.id) === c.id)).filter(Boolean).map((x) => {
+    const checks = !Array.isArray(input.checks) ? [] : checksFor(target).map((c) => (input.checks || []).find((x) => x && clean(x.id) === c.id)).filter(Boolean).map((x) => {
       const m = clean(x.memo);
       if (m.length > CHECK_MEMO_MAX) throw new Error(`확인 항목 메모는 ${CHECK_MEMO_MAX}자까지 적을 수 있습니다.`);
       rejectPersonal(m);
@@ -231,7 +255,7 @@
       accuracy_m: Number.isFinite(accuracy) ? accuracy : null, corrected,
       gps_original: corrected && validPoint(glat, glng) ? { lat: glat, lng: glng, accuracy_m: gaccuracy } : null,
       dong, indicators: lat !== null && dong && Array.isArray(input.indicators) ? input.indicators.slice(0, 8).map(cleanInd) : [],
-      checks, building, checker: checker || null,
+      checks, check_items: checkIds(target).filter((x) => !Array.isArray(input.check_items) || input.check_items.includes(x)), building, checker: checker || null,
       facility: facilityRecord(input.facility), visit: visitRecord(input.visit), visit_previous_id: previous || null,
       site_id: site || null, site_prev: site && Array.isArray(input.site_prev) ? input.site_prev.map(clean).filter(isDay).sort() : [],
       site_radius_m: site && Number.isFinite(num(input.site_radius_m)) ? num(input.site_radius_m) : null, prev_photos: prevPhotos,
@@ -364,7 +388,7 @@
         const rec = makeRecord({ pnu: r.pnu, jibun: r.jibun, target: r.target, item: r.item, observed: r.observed, status: r.status, memo: r.memo,
           photos: own, photo_sha256: sha, photo_sha256_source: shaSource, photoSafe: true, lat: r.lat, lng: r.lng, accuracy: r.accuracy_m, corrected: r.corrected === true, gps: { lat: g.lat, lng: g.lng, accuracy: g.accuracy_m },
           dong: r.dong, indicators: r.indicators, site_id: r.site_id, site_prev: r.site_prev, site_radius_m: r.site_radius_m,
-          prev_photos: previous, snapshot: r.data_snapshot, checks: r.checks, building: r.building, checker: r.checker,
+          prev_photos: previous, snapshot: r.data_snapshot, checks: r.checks, check_items: offeredIds(r), building: r.building, checker: r.checker,
           facility: r.facility, visit: r.visit, visit_previous_id: r.visit_previous_id }, new Date(r.recorded_at), String(r.id));
         rec.imported = true; rec.imported_at = now.toISOString();
         for (const id of [...rec.photos, ...rec.prev_photos]) photos.set(id, got(id));
@@ -540,6 +564,6 @@
     return { text: lines.length ? lines.join("\n") + "\n" : "", n: lines.length };
   }
 
-  const api = { checkPhoto, buildingId, FACILITY_FIELDS, FACILITY_STATES, VISIT_FIELDS, WEATHER, sha256Hex, blockSnapshot, blockEdits, hwpxText, exemplarOf, dice, OUTCOME_STATUS, REASON_CODES, NEEDS_REASON, docKind, setOutcome, outcomeRecord, outcomesJSONL, stats, statsHTML, CHECKS, CHECK_TARGETS, CHECK_MEMO_MAX, GIS_FIELDS, toGeoJSON, toCSV, STATUSES, STATUS_LABEL, ITEMS, TARGETS, NO_PARCEL, GOAL, MAX_PHOTOS, PII_PATTERNS, personalKinds, makeRecord, exportDoc, PHRASES_MAX, rememberPhrase, LIMITS, readZip, parseImport };
+  const api = { checkPhoto, buildingId, FACILITY_FIELDS, FACILITY_STATES, VISIT_FIELDS, WEATHER, sha256Hex, blockSnapshot, blockEdits, hwpxText, exemplarOf, dice, OUTCOME_STATUS, REASON_CODES, NEEDS_REASON, docKind, setOutcome, outcomeRecord, outcomesJSONL, stats, statsHTML, CHECKS, CHECK_TARGETS, checksFor, offeredIds, CHECK_MEMO_MAX, GIS_FIELDS, toGeoJSON, toCSV, STATUSES, STATUS_LABEL, ITEMS, TARGETS, NO_PARCEL, GOAL, MAX_PHOTOS, PII_PATTERNS, personalKinds, makeRecord, exportDoc, PHRASES_MAX, rememberPhrase, LIMITS, readZip, parseImport };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.FieldRecord = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

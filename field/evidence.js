@@ -241,7 +241,7 @@
     const title = `${d ? d.name : "현장"} 현장 확인 결과`;
     // 위치 한 줄: 좌표·정확도(±m)·보정 여부. 1쪽에 들어가도록 칸을 묶는다
     const loc = rec.lat === null ? "위치 없음" : `위도 ${rec.lat.toFixed(6)}, 경도 ${rec.lng.toFixed(6)}(WGS84) · 정확도 ${rec.accuracy_m === null ? "자료 없음" : `±${Math.round(rec.accuracy_m)}m`} · ${rec.corrected ? "보정됨(작성자가 옮김)" : "보정 안 함"}`;
-    const prevDays = (rec.site_prev || []).map(localDay), bd = rec.building, checks = rec.checks || [], cmp = compareRows(rec, before);
+    const prevDays = (rec.site_prev || []).map(localDay), bd = rec.building, checks = rec.checks || [], offered = R.offeredIds(rec), missed = offered.filter((id) => !checks.some((c) => c.id === id)), cmp = compareRows(rec, before);
     const missing = Math.max(0, (rec.photos || []).length + (rec.prev_photos || []).length - pics.length);
     const picNo = (id) => {
       if (!id) return "";
@@ -250,7 +250,7 @@
     };
     // 현장 확인 결과(판정 아님): 본 항목만 '항목: 메모(사진 n)'. memos=false면 메모를 빼고 항목 이름·사진 번호만(1쪽이 넘칠 때)
     const checkText = (memos) => [...checks.map((c) => `${R.CHECKS.find((x) => x.id === c.id).label}${memos && c.memo ? `: ${c.memo}` : ""}${picNo(c.photo)}`),
-      ...(checks.length < R.CHECKS.length ? [`확인 안 함: ${R.CHECKS.filter((x) => !checks.some((c) => c.id === x.id)).map((x) => x.label).join(", ")}`] : []),
+      ...(missed.length ? [`확인 안 함: ${missed.map((id) => R.CHECKS.find((x) => x.id === id)?.label || id).join(", ")}`] : []),
       ...(!memos && checks.some((c) => c.memo) ? ["메모는 원본 기록에 있음"] : [])].join(" · ");
     const box = [
       // 동 이름·경계 근처·관찰 내용은 머리 요약에 있어 여기서는 코드·좌표·지번만 둔다(1쪽 분량)
@@ -276,7 +276,7 @@
         block("box", "", { rows: [...box,
           // 작성자가 고른 건물(N1): 건축물대장 표제부 값과 기준일·출처 번호. 법정동은 행정동에서 근사했다
           ...(bd ? [["건물(자동 채움)", `${bldLine(bd)} · 건축물대장 기준일 ${D.govDate(bd.reference_date)}${src.ref(bd.src)} · 작성자가 고름(법정동 ${bd.bjd_name}은 행정동에서 근사)`]] : []),
-          ...(checks.length || R.CHECK_TARGETS.includes(rec.target) ? [["현장 확인 결과(판정 아님)", checks.length ? checkText(memos) : "확인한 항목 없음"]] : []),
+          ...(checks.length || offered.length ? [["현장 확인 결과(판정 아님)", checks.length ? checkText(memos) : "확인한 항목 없음"]] : []),
         ].map((r) => r.map(D.clean)), widths: [22, 78], refs: true })];
       if (pics.length) blocks.push(block("images", `${picText} · ${PHOTO_CHECK}`, { perRow: oneRow ? pics.length : pics.length > 3 ? 4 : 3, images: pics.map((p, i) => ({ ...p, caption: `사진 ${i + 1}` })) }));
       blocks.push(block("h1", "이 동의 공식 현황"));

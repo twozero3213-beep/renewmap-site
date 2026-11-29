@@ -1,4 +1,4 @@
-/* 동네 현황 지도의 안전·재난·기후 층. 자료는 data/safety_climate.json 하나다(backend/scripts/export_safety_climate.py, 설명 docs/data/safety_climate_2026-11-22.md).
+/* 동네 현황 지도의 생활시설·안전 층. safety_climate, safety_extra, safety_walk의 공개 자료를 겹쳐 본다.
    좌표가 있는 자료는 지도 위 작은 점, 좌표 없는 목록은 고른 동 카드에 코드·이름으로 맞춘 줄, 구·군·시·도 자료는 그 구·군·시·도 목록으로 보인다.
    값으로 동·구를 칠하거나 줄 세우지 않는다(자료 note). 파일이 약 2.3MB라 층을 펼치거나 ?layer=safety(?preset=safety)로 들어올 때만 받는다.
    위쪽은 노드 시험용 순수 함수, 아래쪽은 브라우저 연결부(map.js가 만든 Leaflet 지도와 고른 동 카드에 붙는다). util.js·map.js 다음에 싣는다. */
@@ -20,7 +20,7 @@
   // 2026-11-24: 부울경 시·군 파일 묶음(safety_extra.json)을 앞 자료 뒤에 이어 붙인다. 층의 source 번호만 밀고 주제는 없는 것만 더한다
   // 2026-11-25: 쉼터·계단·골목 자료(safety_walk.json)도 같은 방법으로 잇는다(safety_extra.json이 4MB 가까워 파일을 나눴다)
   function merge(d, x) {
-    if (!x || !Array.isArray(x.sources) || !Array.isArray(x.layers)) return d;
+    if (!x || !Array.isArray(x.sources) || !Array.isArray(x.layers) || !Array.isArray(x.topics)) return d;
     const n = d.sources.length, have = new Set(d.topics.map(t => t.id));
     return { ...d, sources: d.sources.concat(x.sources), layers: d.layers.concat(x.layers.map(l => ({ ...l, source: l.source + n }))), topics: d.topics.concat(x.topics.filter(t => !have.has(t.id))) };
   }
@@ -32,8 +32,14 @@
   const withoutCoords = s => s.rows.filter(r => !hasCoords(s, r));
   const num = n => Number(n).toLocaleString('ko-KR');
   // 오픈API로 받은 자료는 기준일·파일 일자가 없어 받은 날을 적는다
-  const dateText = src => (src.base_date ? `기준일 ${src.base_date}` : src.file_date ? `파일 일자 ${src.file_date}` : `받은 날 ${String(src.retrieved_at || '').slice(0, 10)}`);
-  const pointCount = (s, n) => num(n) + (s.src.id === '15074682' ? '건' : '곳');
+  function dateText(src) {
+    if (src.base_date) return `기준일 ${src.base_date}`;
+    if (!src.file_date) return `받은 날 ${String(src.retrieved_at || '').slice(0, 10)}`;
+    const last = src.file_date_max && src.file_date_max !== src.file_date ? `~${src.file_date_max}` : '';
+    return `파일 일자 ${src.file_date}${last}`;
+  }
+  // 그늘막 원장에는 한 좌표에 여러 기록이 있어 위치의 개수처럼 세지 않는다.
+  const pointCount = (s, n) => num(n) + (['15074682', '15154403'].includes(s.src.id) ? '건' : '곳');
   // 이름 맞춤의 뿌리: 행정동 '동대신1동', 법정동 '동대신동2가', 산불 자료의 '서대신'·'하청'(하청면)을 같은 뿌리로 본다
   const core = n => U.dongStem(String(n || '').trim().replace(/\d+가$/, '')).replace(/(동|읍|면|리|가)$/, '');
   const dongKeys = name => new Set([name, ...U.members(name)].map(core).filter(Boolean));
@@ -219,6 +225,10 @@
   const DETAIL_ZOOM = 13;
   // ?layer=safety로 오면 8종을 다 켜지 않고 둘만 켠다(부산 16개 구·군을 모두 덮는 무더위·한파 쉼터. 2026-11-24: 지진 옥외대피장소는 일부 구·군만 있어 뺐다). 나머지는 '시설 고르기'에서 켠다
   const DEFAULT_ON = ['15152994', '15153730'];
+  function startLayers(data, facility) {
+    const available = new Set(sets(data).filter(s => isPoint(s) && s.rows.some(r => hasCoords(s, r))).map(s => s.src.id));
+    return (facility === null ? DEFAULT_ON : [facility]).filter(id => available.has(id));
+  }
   // 구·군 묶음: [{ sg, lat, lng, n }]. 좌표 있는 줄(mapped)만, 행정동이 비면(경계 밖 바닷가 등) sg ''로 따로 묶는다. 위치는 그 묶음 점들의 평균
   function bunches(s) {
     const ia = at(s, 'lat'), io = at(s, 'lng'), id = at(s, 'dong'), by = new Map();
@@ -238,8 +248,8 @@
     if (!list.length) return '';
     const hint = detail ? '점 하나는 시설 한 곳이나 점검기록 한 건입니다. 점에 올리면 이름과 출처가 보입니다.' : '숫자 원은 구·군마다 센 수입니다. 누르거나 확대하면 하나하나 보입니다.';
     // 2026-11-24: 접을 수 있게(휴대폰 지도의 39%를 덮었다). 처음 펼침은 넓은 화면만(paintLegend)
-    return `<details><summary class="sl-lg-h">켜 둔 지도 자료 ${list.length}종</summary><ul>${list.map(s => `<li><i class="sl-sw" data-bg="${colorOf(data, s.src.id)}" aria-hidden="true"></i>${esc(s.src.kind)} <b>${pointCount(s, mapped(s).length)}</b>${s.src.coverage_note ? ' <small>일부 구·군만</small>' : ''}</li>`).join('')}</ul>` +
-      `<p class="sl-lg-t">${hint}</p><button type="button" class="sl-lg-more" data-sl-open>지도 자료 고르기</button></details>`;
+    return `<details><summary class="sl-lg-h">${list.length === 1 ? esc(list[0].src.kind) : "켜 둔 지도 자료 " + list.length + "종"}</summary><ul>${list.map(s => `<li><i class="sl-sw" data-bg="${colorOf(data, s.src.id)}" aria-hidden="true"></i>${esc(s.src.kind)} <b>${pointCount(s, mapped(s).length)}</b>${s.src.coverage_note ? ' <small>일부 구·군만</small>' : ''}</li>`).join('')}</ul>` +
+      `<p class="sl-lg-t">범례의 수는 켜 둔 자료 전체입니다. ${hint}</p><button type="button" class="sl-lg-more" data-sl-open>지도 자료 고르기</button></details>`;
   }
   // 말풍선을 놓을 쪽(2026-11-24). 왜: Leaflet은 지도 한가운데만 보고 좌우를 골라, 펼친 단추 칸·동 카드 밑에 들어가거나 휴대폰에서 지도 밖으로 잘렸다.
   // p=점 자리, w·h=말풍선 크기, a=비어 있는 자리{l,r,t,b}, obs=지도 단추 사각형. 자리 밖으로 나가는 쪽보다 단추와 겹치는 쪽이 낫고, 같으면 앞 순서
@@ -258,11 +268,12 @@
     });
     return best.dir;
   }
-  const api = { DATA_URL, NOTE, IN_SCOPE, COLORS, DETAIL_ZOOM, DEFAULT_ON, merge, want, sets, isPoint, core, dongKeys, yearSums, rowText, lawHTML, pointCounts, dongMatches, sgItems, moreHTML, cardHTML, colorOf, pendingHTML, controlHTML, tipHTML, bunches, spread, legendHTML, tipShift, tipSide };
+  const api = { DATA_URL, NOTE, IN_SCOPE, COLORS, DETAIL_ZOOM, DEFAULT_ON, startLayers, merge, want, sets, isPoint, core, dongKeys, yearSums, rowText, lawHTML, pointCounts, dongMatches, sgItems, moreHTML, cardHTML, colorOf, pendingHTML, controlHTML, tipHTML, bunches, spread, legendHTML, tipShift, tipSide };
   if (typeof document === 'undefined') return api;
 
   // ── 브라우저 ──
   let data = null, laws = null, loading = null, failed = false, wantAll = want(location.search), map = null, box = null, card = null;
+  const facility = wantAll ? new URLSearchParams(location.search).get('facility') : null;
   const on = new Set(), groups = new Map(), names = new Map();
   const WAIT = '<p class="sl-none" role="status">자료를 불러오는 중입니다.</p>', FAIL = '<p class="sl-none" role="alert">자료를 받지 못했습니다. 접었다가 다시 펼쳐 주세요.</p>';
   function load() {
@@ -272,8 +283,15 @@
       loading = null;
       if (d && Array.isArray(d.sources) && Array.isArray(d.layers) && Array.isArray(d.topics)) { data = merge(merge(d, x), w); laws = l; }   // 묶음 파일을 못 받아도 앞 자료는 그대로 보인다
       else failed = true;
-      // 2026-11-23: 주소로 와도 8종을 다 켜지 않고 DEFAULT_ON 둘만(자료에 없는 번호는 건너뛴다)
-      if (data && wantAll) { sets(data).filter(s => isPoint(s) && DEFAULT_ON.includes(s.src.id)).forEach(s => on.add(s.src.id)); wantAll = false; }
+      if (data && wantAll) {
+        startLayers(data, facility).forEach(id => on.add(id));
+        wantAll = false;
+      }
+      const status = document.getElementById('safetyLinkStatus');
+      if (status && facility !== null) {
+        status.hidden = on.has(facility);
+        status.textContent = status.hidden ? '' : '선택한 시설 자료를 열지 못했습니다. 페이지를 새로 고치거나 지도에서 다른 자료를 골라 주세요.';
+      }
       paint();
     });
     paint();
@@ -370,7 +388,7 @@
     map.createPane('safety').style.zIndex = 455;   // 수질 점(450) 위, 동 이름(460) 아래. 동 층을 다시 그려도 덮이지 않는다
     c.onAdd = () => {
       box = L.DomUtil.create('details', 'sl-ctl leaflet-bar');
-      box.innerHTML = '<summary>안전·재난·기후 지도 자료</summary><div class="sl-in"></div>';
+      box.innerHTML = '<summary>생활시설·안전 지도 자료</summary><div class="sl-in"></div>';
       L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
       // 펼친 칸은 지도 높이 안에서 스크롤한다(휴대폰 지도는 약 350px이라 넘치면 아래가 잘렸다)
       box.addEventListener('toggle', () => { if (!box.open) return; box.querySelector('.sl-in').style.maxHeight = Math.max(100, map.getSize().y - box.offsetTop - box.firstElementChild.offsetHeight - 40) + 'px'; load(); });
@@ -391,8 +409,7 @@
     map.on('tooltipopen', placeTip);
     map.on('tooltipclose', e => { const n = e.tooltip && e.tooltip.getElement && e.tooltip.getElement(); if (legend && n && n.classList.contains('sl-tip')) legend.classList.remove('sl-under'); });
     map.on('zoomend', sync);   // 확대가 DETAIL_ZOOM을 넘나들면 숫자 원 ↔ 점을 바꾼다
-    // 주소로 오면 점은 DEFAULT_ON 둘만 켠다(2026-11-23 전에는 모두). 단추 칸은 넓은 화면에서만 펼친다(휴대폰은 펼치면 지도를 거의 덮는다)
-    // 2026-11-22 공개판 실측: 넓은 화면에서 펼쳐 두면 지도의 약 4분의 1(320×594px)을 덮었다. 주소로 와도 점만 켜고 칸은 접어 둔다
+    // 지도 위 단추 칸이 본문을 가리지 않도록 주소에서 켠 자료만 보이고 칸은 접어 둔다.
     paint();
   }
   // 고른 동 카드 끝에 붙인다(map.js render가 카드를 다시 그릴 때마다 부른다). 같은 동이면 같은 칸을 다시 붙여 펼침 상태를 지킨다

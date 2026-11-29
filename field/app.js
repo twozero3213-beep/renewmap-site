@@ -604,9 +604,14 @@
   const TARGET_KEY = "renewmap-field-last-target", PHRASE_KEY = "renewmap-field-phrases-v1", CHECKER_KEY = "renewmap-field-checker";
   const TODO_KEY = "renewmap-redev-todo";   // 구역 계산의 '확인할 건물' 목록 [{pnu, jibun, structure, main_use}](redev-app.js가 쓴다)
   $("checker").value = store(CHECKER_KEY) || "";   // 같은 담당자가 계속 쓰므로 지난 값을 채워 둔다
-  chips($("targets"), "target", R.TARGETS, null, R.TARGETS.includes(store(TARGET_KEY)) ? store(TARGET_KEY) : undefined);
+  const query = new URLSearchParams(location.search);
+  const fromPnu = /^\d{19}$/.test(query.get("pnu") || "");
+  const target = query.get("target");
+  const preset = !fromPnu && R.checksFor(target).length ? target : null;
+  const savedTarget = store(TARGET_KEY);
+  chips($("targets"), "target", R.TARGETS, null, preset || (R.TARGETS.includes(savedTarget) ? savedTarget : undefined));
   chips($("statuses"), "status", ["추가확인", "확인", "충돌"], R.STATUS_LABEL, "추가확인");
-  // ── 현장 확인 항목: 대상 유형이 건물 외관·주거지 골목 등일 때만 보인다. 항목마다 한 줄 메모와 붙인 사진 하나를 잇는다. 판정어·점수는 없다
+  // ── 현장 확인 항목: 대상 유형마다 그 대상의 항목만 보인다(record.js CHECK_SETS). 항목마다 한 줄 메모와 붙인 사진 하나를 잇는다. 판정어·점수는 없다
   let linkNext = null;          // '이 항목 사진 찍기'로 들어간 경우, 다음에 붙이는 사진을 그 항목에 잇는다
   for (const c of R.CHECKS) {
     const li = document.createElement("li"), l = document.createElement("label"), cb = document.createElement("input"), t = document.createElement("span"), more = document.createElement("div");
@@ -618,6 +623,7 @@
     shot.type = "button"; shot.className = "ghost"; shot.textContent = "이 항목 사진 찍기";
     shot.addEventListener("click", () => { linkNext = c.id; document.querySelector('label[for="shot"]').click(); });
     cb.addEventListener("change", () => { more.hidden = !cb.checked; });
+    li.id = `cki-${c.id}`;
     l.append(cb, t); more.append(ml, m, pl, sel, shot); li.append(l, more); $("checkList").append(li);
   }
   function drawCheckPhotos() {
@@ -628,16 +634,22 @@
       sel.value = pending.some((p) => p.id === v) ? v : "";
     }
   }
-  const checkTarget = () => { $("checkBox").hidden = !R.CHECK_TARGETS.includes(picked("target")); };
+  const checkTarget = () => {
+    const target = picked("target"), now = R.checksFor(target);
+    $("presetBanner").hidden = !preset || target !== preset;
+    $("checkBox").hidden = !now.length;
+    for (const c of R.CHECKS) $(`cki-${c.id}`).hidden = !now.includes(c);
+    for (const c of now) $("checkList").append($(`cki-${c.id}`));   // 순서도 대상에 맞춘다. 같은 칸을 옮기므로 적은 글은 남는다
+    $("openNote").hidden = target !== "쉼터";
+  };
   $("targets").addEventListener("change", checkTarget);
   checkTarget(); drawCheckPhotos();
-  const readChecks = () => R.CHECKS.filter((c) => $(`ck-${c.id}`).checked).map((c) => ({ id: c.id, memo: $(`ckm-${c.id}`).value, photo: $(`ckp-${c.id}`).value }));
+  const readChecks = () => R.checksFor(picked("target")).filter((c) => $(`ck-${c.id}`).checked).map((c) => ({ id: c.id, memo: $(`ckm-${c.id}`).value, photo: $(`ckp-${c.id}`).value }));
   function clearChecks() {
     for (const c of R.CHECKS) { $(`ck-${c.id}`).checked = false; $(`ckm-${c.id}`).value = ""; $(`ckp-${c.id}`).value = ""; $(`ck-${c.id}`).closest("li").querySelector(".ck-more").hidden = true; }
   }
   // 입안요건 사전검토(redev.html)의 '현장 확인' 줄에서 왔으면(?check=road) 그 항목을 미리 고른다. 대상 유형은 그 항목이 보이는 '주거지 골목'
-  const fromCheck = R.CHECKS.find((c) => c.id === new URLSearchParams(location.search).get("check"));
-  const fromPnu = /^\d{19}$/.test(new URLSearchParams(location.search).get("pnu") || "");
+  const fromCheck = R.checksFor("주거지 골목").find((c) => c.id === query.get("check"));
   if (fromCheck) {
     const t = document.querySelector('input[name="target"][value="주거지 골목"]');
     t.checked = true; checkTarget(); $("checkBox").open = true;
@@ -646,12 +658,14 @@
     // 건물 하나를 확인하러 왔으면(?pnu=) 맨 위 '확인할 건물' 띠와 사진 단추가 먼저 보여야 해서 항목으로 내리지 않는다(M24)
     const show = () => $(`ck-${fromCheck.id}`).closest("li").scrollIntoView({ block: "center", behavior: "instant" });
     if (!fromPnu) { if (document.readyState === "complete") show(); else window.addEventListener("load", show, { once: true }); }
+  } else if (preset) {
+    $("checkBox").open = true;
+    $("presetBanner").textContent = preset + " 점검 · " + R.checksFor(preset).map(c => c.label).join(" · ");
   }
   $("item").append(new Option("고르지 않음", ""));
   for (const v of R.ITEMS) $("item").append(new Option(v === "사용승인일" ? "완공된 날(사용승인일)" : v, v));
   // 입안요건의 '확인할 건물'에서 왔으면(?pnu=&jibun=) 그 건물을 채우고 항목을 사용승인일로 둔다. 기록의 pnu로 계산표에 다시 붙는다
-  const fromBld = new URLSearchParams(location.search);
-  if (fromPnu) { $("pnu").value = fromBld.get("pnu"); $("jibun").value = fromBld.get("jibun") || ""; $("item").value = "사용승인일"; checkBanner(fromBld.get("pnu"), fromBld.get("jibun") || ""); }
+  if (fromPnu) { $("pnu").value = query.get("pnu"); $("jibun").value = query.get("jibun") || ""; $("item").value = "사용승인일"; checkBanner($("pnu").value, $("jibun").value); }
   // 구역 계산이 남긴 '확인할 건물' 목록(redev-app.js TODO_KEY)에서 이 건물의 구조·용도와 다음 건물을 찾는다. 목록이 없으면 받은 지번만 보인다
   function checkBanner(pnu, jibun) {
     const list = Array.isArray(storeJson(TODO_KEY)) ? storeJson(TODO_KEY) : [], i = list.findIndex((x) => x && x.pnu === pnu), cur = list[i] || { jibun };

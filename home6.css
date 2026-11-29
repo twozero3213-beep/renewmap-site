@@ -161,13 +161,22 @@ html.js .h9-dash:not(.is-ready) .h9-dash-do .btn[hidden] { display: inline-flex 
 .hd-table tbody td:first-of-type { font-variant-numeric: tabular-nums; }
 .hd-src { margin: auto 0 0; padding-top: 8px; font-size: var(--t-cap); line-height: 1.5; color: var(--dim); }
 .h9-dash-go { margin: 16px 0 0; font-size: var(--t-sub); }
-.h9-scope { padding-top: 28px; }
+.h9-path { padding-top: 20px; }
+.h9-path-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.h9-path-list li { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.h9-path-list li:first-child { border-top: 3px solid var(--green); padding-top: 12px; }
+.h9-path-list strong { font-size: var(--t-h3); }
+.h9-path-list p { margin: 4px 0 auto; color: var(--dim); font-size: var(--t-sub); }
+.h9-path-go, .h9-scope-go { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.h9-path-list a, .h9-scope-go a { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-size: var(--t-sub); font-weight: 700; text-underline-offset: .2em; }
+.h9-scope { padding-top: 28px; scroll-margin-top: 76px; }
 .h9-scope-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 /* 누르는 도구 카드(흰 바탕·테두리)와 달리 설명 칸이라 바탕색만 둔다 */
-.h9-scope-list li { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 16px; border-radius: 12px; background: var(--bg); }
-.h9-scope-list b { font-size: var(--t-h3); line-height: 1.4; }
-.h9-scope-line { font-size: var(--t-sub); line-height: 1.6; color: var(--dim); }
-.h9-scope-tag { justify-self: start; margin-top: 4px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--t-cap); font-weight: 600; color: var(--dim); }
+.h9-scope-list li { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.h9-scope-list h3 { margin: 0; font-size: var(--t-h3); line-height: 1.4; }
+.h9-scope-line { margin: 0; font-size: var(--t-sub); line-height: 1.6; color: var(--dim); }
+.h9-scope-go { margin-top: auto; }
+.h9-scope-tag { margin: 4px 0 0; color: var(--dim); font-size: var(--t-cap); }
 .h9-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .h9-tool-ico { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 16px 16px 0; border-radius: 12px; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .hd-bars i { transition: none; } }
@@ -178,6 +187,7 @@ html.js .h9-dash:not(.is-ready) .h9-dash-do .btn[hidden] { display: inline-flex 
   html.js .h9-dash:not(.is-ready) .hd-body { min-height: 1120px; }
 }
 @media (max-width: 900px) {
+  .h9-path-list { grid-template-columns: 1fr; }
   .h9-scope-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .h9-tools { grid-template-columns: minmax(0, 1fr); }
   .h9-tools .h8-card { grid-template-columns: 48px minmax(0, 1fr); }
@@ -204,3 +214,5 @@ html.js .h9-dash:not(.is-ready) .h9-dash-do .btn[hidden] { display: inline-flex 
   html.print-dash #dash[data-print]::before { content: attr(data-print); display: block; margin-bottom: 8px; font-size: var(--t-sub); font-weight: 700; }
   html.print-dash #dash::after { content: "리뉴맵 · twozero3213-beep.github.io/renewmap-site"; display: block; margin-top: 12px; font-size: var(--t-cap); color: var(--dim); }
 }
+
+@media (max-width: 370px) { .h9-scope-list { grid-template-columns: 1fr; } }
