@@ -273,6 +273,7 @@
 
   // ── 브라우저 ──
   let data = null, laws = null, loading = null, failed = false, wantAll = want(location.search), map = null, box = null, card = null;
+  let mapReady = false;
   const facility = wantAll ? new URLSearchParams(location.search).get('facility') : null;
   const on = new Set(), groups = new Map(), names = new Map();
   const WAIT = '<p class="sl-none" role="status">자료를 불러오는 중입니다.</p>', FAIL = '<p class="sl-none" role="alert">자료를 받지 못했습니다. 접었다가 다시 펼쳐 주세요.</p>';
@@ -313,7 +314,7 @@
   const bunchGroups = new Map();
   let bunchKey = '';
   function sync() {
-    if (!map || !data) return;
+    if (!mapReady || !data) return;
     const L = window.L, detail = map.getZoom() >= DETAIL_ZOOM, pts = sets(data).filter(isPoint), onList = pts.filter(s => on.has(s.src.id));
     pts.forEach(s => {
       const id = s.src.id;
@@ -411,6 +412,8 @@
     map.on('zoomend', sync);   // 확대가 DETAIL_ZOOM을 넘나들면 숫자 원 ↔ 점을 바꾼다
     // 지도 위 단추 칸이 본문을 가리지 않도록 주소에서 켠 자료만 보이고 칸은 접어 둔다.
     paint();
+    // 시설 자료가 지도 첫 위치보다 먼저 올 수 있다.
+    map.whenReady(() => { mapReady = true; sync(); });
   }
   // 고른 동 카드 끝에 붙인다(map.js render가 카드를 다시 그릴 때마다 부른다). 같은 동이면 같은 칸을 다시 붙여 펼침 상태를 지킨다
   function fillCard() {
