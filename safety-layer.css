@@ -41,3 +41,18 @@
 #map .sl-legend .sl-sw { margin-top: 0; }
 #map .sl-legend .sl-lg-t { margin: 4px 0 0; font-size: 13px; color: var(--dim); }
 #map .sl-legend .sl-lg-more { min-height: 32px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+
+.sl-picker { margin: 8px 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow-wrap: anywhere; }
+.sl-picker > summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.sl-picker[open] { padding-bottom: 12px; }
+.sl-picker label { display: block; margin: 8px 0 4px; font-weight: 600; }
+.sl-picker input, .sl-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 6px; font: inherit; }
+.sl-picker select[size] { min-height: 7rem; }
+.sl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-actions .btn { min-height: 44px; }
+.sl-actions .btn:disabled { opacity: .65; cursor: default; }
+.sl-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin: 96px 0; }
+.sl-detail h3, .sl-detail p { margin: 0 0 8px; }
+.sl-detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0 0 12px; }
+.sl-detail dt { font-weight: 700; }
+.sl-detail dd { margin: 0; }

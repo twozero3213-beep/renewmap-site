@@ -607,7 +607,16 @@
   const query = new URLSearchParams(location.search);
   const fromPnu = /^\d{19}$/.test(query.get("pnu") || "");
   const target = query.get("target");
-  const preset = !fromPnu && R.checksFor(target).length ? target : null;
+  const preset = !fromPnu && R.TARGETS.includes(target) ? target : null;
+  const fragment = location.hash.length <= 4800 ? new URLSearchParams(location.hash.slice(1)) : new URLSearchParams();
+  const fromMapFacility = fragment.has("map-facility") || location.hash.startsWith("#map-facility=");
+  let mapFacility = preset && !query.has("check") ? (fragment.get("map-facility") || "").trim().slice(0, 160) : "";
+  const mapPlace = (fragment.get("place") || "").trim().slice(0, 240);
+  const mapProof = (fragment.get("proof") || "").trim().slice(0, 280);
+  const mapEvidence = mapFacility && !R.personalKinds(mapFacility).length ? {
+    name: mapFacility,
+    source: mapProof && !R.personalKinds(mapProof).length ? "지도 참고 · " + mapProof : "",
+  } : null;
   const savedTarget = store(TARGET_KEY);
   chips($("targets"), "target", R.TARGETS, null, preset || (R.TARGETS.includes(savedTarget) ? savedTarget : undefined));
   chips($("statuses"), "status", ["추가확인", "확인", "충돌"], R.STATUS_LABEL, "추가확인");
@@ -637,6 +646,7 @@
   const checkTarget = () => {
     const target = picked("target"), now = R.checksFor(target);
     $("presetBanner").hidden = !preset || target !== preset;
+    if (target !== preset) clearMapFacility();
     $("checkBox").hidden = !now.length;
     for (const c of R.CHECKS) $(`cki-${c.id}`).hidden = !now.includes(c);
     for (const c of now) $("checkList").append($(`cki-${c.id}`));   // 순서도 대상에 맞춘다. 같은 칸을 옮기므로 적은 글은 남는다
@@ -659,8 +669,23 @@
     const show = () => $(`ck-${fromCheck.id}`).closest("li").scrollIntoView({ block: "center", behavior: "instant" });
     if (!fromPnu) { if (document.readyState === "complete") show(); else window.addEventListener("load", show, { once: true }); }
   } else if (preset) {
-    $("checkBox").open = true;
-    $("presetBanner").textContent = preset + " 점검 · " + R.checksFor(preset).map(c => c.label).join(" · ");
+    const checks = R.checksFor(preset);
+    $("checkBox").open = checks.length > 0;
+    $("presetBanner").textContent = [preset + " 점검", ...checks.map(c => c.label)].join(" · ");
+  }
+  if (mapFacility) {
+    $("mapFacilityName").textContent = ["지도 참고", mapFacility, mapPlace].filter(Boolean).join(" · ");
+    $("mapFacilityProof").textContent = mapProof;
+    $("mapFacilityOption").hidden = !mapEvidence;
+    $("mapFacilityCarry").checked = !!mapEvidence;
+    $("mapFacilityContext").hidden = false;
+  }
+  function clearMapFacility() {
+    if (!mapFacility) return;
+    mapFacility = "";
+    $("mapFacilityContext").hidden = true;
+    $("mapFacilityCarry").checked = false;
+    history.replaceState(history.state, "", location.pathname + location.search);
   }
   $("item").append(new Option("고르지 않음", ""));
   for (const v of R.ITEMS) $("item").append(new Option(v === "사용승인일" ? "완공된 날(사용승인일)" : v, v));
@@ -774,11 +799,16 @@
       }
       // 붙인 사진은 '가림 확인' 칸을 거쳐야 pending에 들어오므로 photoSafe는 그 확인을 뜻한다
       const dong = place && place.code ? { code: place.code, name: place.name, sgName: place.sgName, sido: place.sido, nearby: place.nearby.map((x) => x.name), boundary: place.boundary } : null;
+      let facility = readSurvey("facility", "fac", facilityKeys);
+      if (mapFacility && mapEvidence && $("mapFacilityCarry").checked) {
+        facility = { ...facility, name: facility?.name.trim() || mapEvidence.name.slice(0, $("fac-name").maxLength),
+          source: facility?.source.trim() || mapEvidence.source };
+      }
       const rec = R.makeRecord({ pnu: $("pnu").value, jibun: $("jibun").value, target: picked("target"), item: $("item").value, observed: $("observed").value,
         status: picked("status"), memo: $("memo").value, checker: $("checker").value, photos: pending.map((p) => p.id),
         photo_sha256: Object.fromEntries([...(site ? [...site.photos].map((id) => [id, site.from.photo_sha256?.[id]]) : []), ...pending.map((p) => [p.id, p.sha256])]),
         photo_sha256_source: site?.from.photo_sha256_source === "가져올 때 계산" ? "가져올 때 계산" : "촬영 시", photoSafe: true, checks: readChecks(), building: chosen,
-        facility: readSurvey("facility", "fac", facilityKeys), visit: readSurvey("visit", "visit", visitKeys),
+        facility, visit: readSurvey("visit", "visit", visitKeys),
         ...(pos ? { lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, corrected, gps } : {}), dong, indicators: dong ? place.rows : [], snapshot: dong ? place.snapshot : null,
         ...(site ? { site_id: site.id, visit_previous_id: site.from.id, site_radius_m: site.radius || null, prev_photos: [...site.photos],
           site_prev: (await S.records()).filter((r) => E.siteOf(r) === site.id).map((r) => r.recorded_at) } : {}) }, new Date());
@@ -794,6 +824,7 @@
       store(CHECKER_KEY, rec.checker || "");
       // 다음 기록은 '모름'에서 시작한다
       document.querySelector('input[name="status"][value="추가확인"]').checked = true; $("item").value = ""; $("keepPhrase").checked = false; clearChecks(); clearSurvey();
+      clearMapFacility();
       site = null; siteText(); drawNear();
       say(""); staleOk = false;
       // 다음 기록은 새 위치로 시작한다(B11). 새 GPS 값이 오면 손으로 고친 위치도 바뀐다(locate 첫 값). 못 받으면 고친 위치와 '보정됨'을 함께 두어
@@ -1103,7 +1134,7 @@
   });
 
   // 위치 권한이 이미 있으면 바로 받는다. 처음이면 사진 찍기·'현재 위치 받기'를 누를 때 한 번 묻는다
-  if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") locate(); }).catch(() => {});
+  if (!fromMapFacility && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") locate(); }).catch(() => {});
   render().catch(() => say("이 브라우저에서는 기기 저장소를 쓸 수 없습니다.", true));
   // ── 가리기 도구 미리 받기(약 20MB). 첫 사진에서 받으면 현장 LTE에서 막힌다(심사 06 §7-5).
   // 서비스 워커가 KEEP 규칙으로 캐시하므로 워커가 이 화면을 맡은(controller) 뒤에만 받는다. 받은 비율은 알 수 없어 '받는 중'만 보인다

@@ -47,6 +47,14 @@
   <!-- 2026-11-21 r16: 재방문·구역 계산 '확인할 건물'로 왔으면 무엇을 찍으러 왔는지 사진 단추 바로 위에 한 줄(app.js siteText·checkBanner) -->
   <p id="visitBanner" class="fr-banner" role="status" hidden></p>
   <p id="presetBanner" class="fr-banner" role="status" hidden></p>
+  <div id="mapFacilityContext" class="fr-banner" hidden>
+    <p id="mapFacilityName"></p>
+    <p id="mapFacilityProof"></p>
+    <label id="mapFacilityOption" class="check" for="mapFacilityCarry" hidden>
+      <input id="mapFacilityCarry" type="checkbox"><span>시설 이름과 지도 출처를 이 점검에 남기기</span>
+    </label>
+    <p>기록에 쓸 위치와 상태는 현장에서 확인해 주세요.</p>
+  </div>
   <div id="checkBanner" class="fr-banner" hidden><p id="checkText"></p><a id="checkNext" class="btn ghost" hidden>다음 건물 ›</a></div>
   <!-- 2026-11-18 현장 조사자 검토: 한 손으로 쓰는데 안내 두 단락이 사진 찍기를 화면 중간 아래로 밀었다 → 찍기 단추를 제목 바로 아래로 -->
   <div class="pick">
@@ -310,6 +318,6 @@
 <script src="evidence.js?v=20261129-city"></script>
 <script src="detect.js"></script>
 <script src="vworld-key.js"></script>
-<script src="app.js?v=20261129-city"></script>
+<script src="app.js?v=20261129-facility-check"></script>
 </body>
 </html>

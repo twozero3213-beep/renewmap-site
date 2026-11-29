@@ -214,11 +214,69 @@
         `<i class="sl-sw" data-bg="${colorOf(data, s.src.id)}" aria-hidden="true"></i><span>${esc(s.src.kind)} <small>${count(s)} · ${esc(s.src.org)} · ${esc(dateText(s.src))}${s.src.coverage_note ? `<br>${esc(s.src.coverage_note)}` : ''}</small></span></label>`).join('')}</details>`).join('') +
       `<p class="sl-none">점을 누르면 이름과 출처·일자가 보입니다. 동 카드에서 동별 자료와 구·군 코드로 묶은 좌표 없는 기록을 볼 수 있습니다.${cardOnly.length ? ` 좌표가 없는 자료(${esc(cardOnly.join(', '))})는 동 카드에만 있습니다.` : ''}</p>` + pendingHTML(data);
   }
+  const valueAt = (s, row, key) => row[at(s, key)];
+  const rowSource = (s, row) => s.src.parts?.[valueAt(s, row, 'src')] || s.src;
+  const dateInInfo = /^기준일\s+(\d{4}-\d{2}-\d{2})$/;
+  const infoParts = (s, row) => String(valueAt(s, row, 'info') || '').split(/\s*·\s*/).map(part => part.trim());
+  function pointMore(s, row, omitDates = false) {
+    const rest = s.fields.filter(f => f !== 'name' && f !== 'detail' && (!omitDates || f !== 'ref_date'));
+    const values = rest.map(f => omitDates && f === 'info'
+      ? infoParts(s, row).filter(part => !dateInInfo.test(part)).join(' · ')
+      : valueAt(s, row, f));
+    return rowText(rest, values, s.src.id);
+  }
+  function pointDates(s, row) {
+    const src = rowSource(s, row);
+    const base = valueAt(s, row, 'ref_date') || infoParts(s, row).map(part => dateInInfo.exec(part)).find(Boolean)?.[1] || src.base_date;
+    const dates = [base ? `기준일 ${base}` : '기준일 미표기'];
+    if (src.file_date) dates.push(dateText({ ...src, base_date: null }));
+    else if (src.retrieved_at) dates.push(`받은 날 ${String(src.retrieved_at).slice(0, 10)}`);
+    return dates.join(' · ');
+  }
+  function pointName(s, row) {
+    return valueAt(s, row, 'name') || valueAt(s, row, 'addr') || valueAt(s, row, 'place') || s.src.kind;
+  }
+  function pointLocation(s, row, region, withCoords = false) {
+    const get = key => valueAt(s, row, key);
+    const address = get('addr') || get('place') || get('spot') || (s.src.detail_label === '주소' && get('detail'));
+    const labels = [get('sigungu') || region, get('emd'), address].filter(Boolean);
+    if (withCoords || !labels.length) labels.push(`${get('lat')}, ${get('lng')}`);
+    return labels.join(' · ');
+  }
+  function inspectionTarget(s) {
+    const {id, topic} = s.src;
+    if (['facility_safety', 'slope_landslide', 'disaster_zone', 'life_risk'].includes(topic) ||
+        ['x-flood_expect', 'x-school_zone', 'w-ice', 'w-safe_road', 'w-ped_only',
+          'w-small_risk', 'w-snow_road', 'w-snow_struct', 'w-snow_village'].includes(id)) return '';
+    if (id === 'w-stairs') return '계단';
+    if (['w-park', 'w-park_ug'].includes(id)) return '공원';
+    if (id === 'x-school_walk') return '보도';
+    if (topic === 'evacuation' ||
+        (topic === 'earthquake' && !['w-tsunami_alarm', 'w-tsunami_sign'].includes(id)) ||
+        (topic === 'heat_cold' && !id.includes('shade') && id !== '15154403') ||
+        ['x-dust_shelter', 'w-dust_std'].includes(id)) return '쉼터';
+    return '생활시설';
+  }
+  function pointDetails(s, row, region) {
+    const src = rowSource(s, row), name = pointName(s, row), place = pointLocation(s, row, region, true);
+    const dates = pointDates(s, row), proof = [src.org, src.name].filter(Boolean).join(' · ');
+    const link = /^https:\/\/[^/\s]/i.test(src.url || '')
+      ? `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(proof || '원문 보기')} (새 탭)</a>`
+      : esc(proof || '출처 미표기');
+    const target = inspectionTarget(s), fields = new URLSearchParams({
+      'map-facility': String(name).slice(0, 160), place: place.slice(0, 240), proof: `${proof} · ${dates}`.slice(0, 280),
+    });
+    const inspect = target ? `<a class="btn" href="field/index.html?target=${encodeURIComponent(target)}#${esc(fields.toString())}">현장 점검 열기</a>` : '';
+    const extra = valueAt(s, row, 'detail'), more = pointMore(s, row, true);
+    return `<h3 tabindex="-1">${esc(name)}</h3><p>${esc(s.src.kind)}</p>` +
+      `<dl><dt>공개 위치</dt><dd>${esc(place)}</dd><dt>출처</dt><dd>${link}</dd><dt>자료 날짜</dt><dd>${esc(dates)}</dd></dl>` +
+      (extra ? `<p>${s.src.detail_label ? esc(s.src.detail_label) + ' ' : ''}${esc(extra)}</p>` : '') +
+      (more ? `<p>${esc(more)}</p>` : '') +
+      `<div class="sl-actions">${inspect}<button type="button" class="btn ghost" data-facility-map>지도에서 위치 보기</button></div>`;
+  }
   function tipHTML(s, row) {
-    const v = f => row[at(s, f)], label = s.src.detail_label;
-    // 이름·세부 말고 다른 칸이 있는 자료(국가안전대진단: 연도·대상·분야·결과·점검일)는 한 줄로 더한다
-    const rest = s.fields.map((f, i) => [f, row[i]]).filter(([f]) => f !== 'name' && f !== 'detail'), more = rowText(rest.map(x => x[0]), rest.map(x => x[1]), s.src.id);
-    return `<b>${esc(v('name'))}</b>${v('detail') ? `<br>${label ? `${esc(label)}: ` : ''}${esc(v('detail'))}` : ''}${more ? `<br>${esc(more)}` : ''}<br><small>${esc(s.src.kind)} · 출처 ${esc((s.src.parts && s.src.parts[v('src')] || s.src).org)} ${esc((s.src.parts && s.src.parts[v('src')] || s.src).name)} · ${esc(dateText(s.src.parts && s.src.parts[v('src')] || s.src))}</small>`;
+    const extra = valueAt(s, row, 'detail'), label = s.src.detail_label, more = pointMore(s, row), src = rowSource(s, row);
+    return `<b>${esc(pointName(s, row))}</b>${extra ? `<br>${label ? `${esc(label)}: ` : ''}${esc(extra)}` : ''}${more ? `<br>${esc(more)}` : ''}<br><small>${esc(s.src.kind)} · 출처 ${esc(src.org)} ${esc(src.name)} · ${esc(dateText(src))}</small>`;
   }
   // ── 2026-11-23 대표 '직관적이지 않다'(가·나): 멀리서는 구·군마다 숫자 원 하나, 가까이(DETAIL_ZOOM 이상)는 점 하나하나 ──
   // 점 1만여 개가 한꺼번에 깔려 바탕 색(지표)을 덮고 무엇을 봐야 할지 몰랐다. 묶음은 점의 행정동 코드 앞 5자리(구·군)로 센다(같은 수를 동 카드도 쓴다)
@@ -268,7 +326,7 @@
     });
     return best.dir;
   }
-  const api = { DATA_URL, NOTE, IN_SCOPE, COLORS, DETAIL_ZOOM, DEFAULT_ON, startLayers, merge, want, sets, isPoint, core, dongKeys, yearSums, rowText, lawHTML, pointCounts, dongMatches, sgItems, moreHTML, cardHTML, colorOf, pendingHTML, controlHTML, tipHTML, bunches, spread, legendHTML, tipShift, tipSide };
+  const api = { DATA_URL, NOTE, IN_SCOPE, COLORS, DETAIL_ZOOM, DEFAULT_ON, startLayers, merge, want, sets, isPoint, core, dongKeys, yearSums, rowText, lawHTML, pointCounts, dongMatches, sgItems, moreHTML, cardHTML, colorOf, pendingHTML, controlHTML, tipHTML, pointDetails, pointDates, bunches, spread, legendHTML, tipShift, tipSide };
   if (typeof document === 'undefined') return api;
 
   // ── 브라우저 ──
@@ -298,6 +356,107 @@
     paint();
     return loading;
   }
+  function bindFacilityPicker(picker) {
+    if (!picker) return null;
+    picker.hidden = false;
+    const $ = id => picker.querySelector('#' + id);
+    const form = $('facilityFind'), type = $('facilityType'), query = $('facilityQuery'), rows = $('facilityRows');
+    const status = $('facilityLoadStatus'), count = $('facilityCount'), detail = $('facilityDetail');
+    const previous = $('facilityPrev'), next = $('facilityNext'), open = $('facilityOpen');
+    const perPage = 40, areas = new Map();
+    let catalog, entries = [], results = [], page = 0, selection = null, position = null;
+    const normalized = text => String(text).normalize('NFC').toLocaleLowerCase('ko-KR');
+    function region(s, r) {
+      const code = String(valueAt(s, r, 'sgg') || valueAt(s, r, 'dong') || '').slice(0, 5);
+      if (!code || valueAt(s, r, 'sigungu')) return '';
+      if (!areas.has(code)) areas.set(code, placeOf(data, code).sg);
+      return areas.get(code);
+    }
+    function clearDetail() {
+      selection = null; detail.hidden = true;
+      if (position) { position.remove(); position = null; }
+    }
+    function renderResults(pickedRow) {
+      clearDetail();
+      const words = normalized(query.value).trim().split(/\s+/).filter(Boolean);
+      results = entries.filter(entry => words.every(word => entry.search.includes(word)));
+      const selected = pickedRow ? results.findIndex(entry => entry.row === pickedRow) : -1;
+      if (selected >= 0) page = Math.floor(selected / perPage);
+      const first = page * perPage, shown = results.slice(first, first + perPage);
+      rows.replaceChildren(...shown.map((entry, i) => new Option(entry.label, String(first + i))));
+      rows.selectedIndex = selected >= 0 ? selected - first : -1;
+      rows.disabled = !shown.length;
+      open.disabled = rows.selectedIndex < 0;
+      previous.disabled = page === 0; next.disabled = first + shown.length >= results.length;
+      count.textContent = shown.length ? `${num(results.length)}건 · ${num(first + 1)}~${num(first + shown.length)}번째` : '일치하는 시설이 없습니다.';
+    }
+    function changeType(pickedRow) {
+      const s = catalog.get(type.value), labels = new Map();
+      entries = mapped(s).map((row, index) => {
+        const label = `${pointName(s, row)} · ${pointLocation(s, row, region(s, row))}`;
+        labels.set(label, (labels.get(label) || 0) + 1);
+        return { row, label, index, search: normalized(label) };
+      });
+      for (const e of entries) if (labels.get(e.label) > 1) e.label += ` · 기록 ${num(e.index + 1)}`;
+      page = 0;
+      renderResults(pickedRow);
+    }
+    function prepare() {
+      if (catalog || !data) return;
+      catalog = new Map(sets(data).filter(s => isPoint(s) && s.rows.some(r => hasCoords(s, r))).map(s => [s.src.id, s]));
+      if (!catalog.size) { status.textContent = '개별 시설 위치 자료가 없습니다.'; return; }
+      type.replaceChildren(...[...catalog].map(([id, s]) => new Option(s.src.kind, id)));
+      const preferred = [...on].find(id => catalog.has(id));
+      if (preferred) type.value = preferred;
+      status.textContent = '';
+      form.hidden = false;
+      changeType();
+    }
+    function show(s, row) {
+      clearDetail();
+      selection = { s, row };
+      detail.innerHTML = pointDetails(s, row, region(s, row));
+      detail.hidden = false;
+      detail.querySelector('h3').focus();
+    }
+    picker.addEventListener('toggle', async () => {
+      if (!picker.open || catalog) return;
+      status.textContent = '시설 자료를 불러오는 중입니다.';
+      await load();
+      if (data) prepare();
+      else status.textContent = '시설 자료를 받지 못했습니다. 접었다가 다시 펼쳐 주세요.';
+    });
+    type.addEventListener('change', () => changeType());
+    const search = () => { page = 0; renderResults(); };
+    query.addEventListener('input', e => { if (!e.isComposing) search(); });
+    query.addEventListener('compositionend', search);
+    rows.addEventListener('change', () => { open.disabled = rows.selectedIndex < 0; clearDetail(); });
+    rows.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); if (!open.disabled) form.requestSubmit(); }
+    });
+    previous.addEventListener('click', () => { page--; renderResults(); rows.focus(); });
+    next.addEventListener('click', () => { page++; renderResults(); rows.focus(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const item = rows.selectedIndex >= 0 && results[Number(rows.value)];
+      if (item) show(catalog.get(type.value), item.row);
+    });
+    detail.addEventListener('click', e => {
+      if (!selection || !mapReady || !e.target.closest('[data-facility-map]')) return;
+      const { s, row } = selection, point = [valueAt(s, row, 'lat'), valueAt(s, row, 'lng')];
+      if (position) position.remove();
+      position = window.L.circleMarker(point, { pane: 'safety', radius: 10, fill: false, weight: 4, color: '#085760', interactive: false }).addTo(map);
+      map.setView(point, Math.max(map.getZoom(), DETAIL_ZOOM), { animate: false });
+    });
+    return (s, row) => {
+      picker.open = true; prepare();
+      if (!catalog?.has(s.src.id)) return;
+      type.value = s.src.id; query.value = '';
+      changeType(row);
+      show(s, row);
+    };
+  }
+  const selectPoint = bindFacilityPicker(document.getElementById('facilityPicker'));
   const waitHTML = () => (failed ? FAIL : WAIT);
   function paint() {
     if (box) {
@@ -321,7 +480,12 @@
       let g = groups.get(id);
       if (on.has(id) && detail && !g) {
         const ia = at(s, 'lat'), io = at(s, 'lng'), style = { pane: 'safety', radius: 4, weight: 1, color: '#fff', fillColor: colorOf(data, id), fillOpacity: 0.95 };
-        g = L.layerGroup(mapped(s).map(r => L.circleMarker([r[ia], r[io]], style).bindTooltip(() => tipHTML(s, r), { className: 'sl-tip' })));
+        g = L.layerGroup(mapped(s).map(r => {
+          const marker = L.circleMarker([r[ia], r[io]], { ...style, bubblingMouseEvents: !selectPoint });
+          marker.bindTooltip(() => tipHTML(s, r), { className: 'sl-tip' });
+          if (selectPoint) marker.on('click', () => { marker.closeTooltip(); selectPoint(s, r); });
+          return marker;
+        }));
         groups.set(id, g);
       }
       if (g) { if (on.has(id) && detail) g.addTo(map); else g.remove(); }

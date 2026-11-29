@@ -76,7 +76,7 @@ document.documentElement.classList.add('js');
   }));
 })();
 </script>
-<link rel="stylesheet" href="pretendard-map.css?v=20261129-city">
+<link rel="stylesheet" href="pretendard-map.css?v=20261129-facility-check">
 <link rel="stylesheet" href="styles.css?v=20261122-r19">
 <link rel="stylesheet" href="site-v4.css?v=20261120-r11">
 <link rel="stylesheet" href="dashboard.css?v=20261120-w3">
@@ -88,7 +88,7 @@ document.documentElement.classList.add('js');
 <link rel="stylesheet" href="overlay.css?v=20261119-r3">
 <link rel="stylesheet" href="v4.css?v=20261120-r11"><!-- 2026-11-12: 768~1099px 지도 정리 규칙을 더해 캐시 버전을 붙임 -->
 <link rel="stylesheet" href="workspace.css?v=20261122-r32">
-<link rel="stylesheet" href="safety-layer.css?v=20261129-safety">
+<link rel="stylesheet" href="safety-layer.css?v=20261129-facility-check">
 <script src="site.js?v=20261122-r24" defer></script>
 <script src="site-motion.js" defer></script>
 <script src="cellpack.js" defer></script><!-- 2026-11-08: 줄여 저장한 원장 셀을 util.js fetchJson이 되돌릴 때 쓴다. util.js보다 먼저 -->
@@ -107,8 +107,8 @@ document.documentElement.classList.add('js');
 <script src="decline-req.js?v=20261122-r21" defer></script>
 <script src="map.js?v=20261128-audit4" defer></script>
 <!-- 2026-11-22: 안전·재난·기후 층(?layer=safety). map.js가 지도를 만들면 층 단추를, 동 카드를 그리면 동 묶음을 붙인다 -->
-<script src="safety-layer.js?v=20261129-city-view" defer></script>
-<script src="explore-layout.js?v=20261123-r36" defer></script>
+<script src="safety-layer.js?v=20261129-facility-check" defer></script>
+<script src="explore-layout.js?v=20261129-facility-check" defer></script>
 <script src="workspace.js?v=20261128-r95-2" defer></script>
 <script src="report.js?v=20261121-r16" defer></script>
 <link rel="stylesheet" href="rm6.css?v=20261122-r24">
@@ -167,6 +167,27 @@ document.documentElement.classList.add('js');
             <!-- r16: 지역 바로가기 줄(hero-regions)은 '자료 범위 보기'(작업공간 첫 줄, data.html) 한 곳으로 옮겼다(뜻이 잘 안 잡히는 줄이 첫 화면에 섞였다) -->
           </form>
           <p class="hero-search-msg" id="safetyLinkStatus" role="status" hidden></p>
+          <details id="facilityPicker" class="sl-picker" hidden>
+            <summary>개별 시설 찾기</summary>
+            <p id="facilityLoadStatus" class="sl-note" role="status"></p>
+            <form id="facilityFind" hidden>
+              <label for="facilityType">시설 자료</label>
+              <select id="facilityType"></select>
+              <label for="facilityQuery">이름·위치로 좁히기</label>
+              <input id="facilityQuery" type="search" maxlength="120" autocomplete="off">
+              <p class="sl-note">지도에 켜지 않은 자료도 찾을 수 있습니다.</p>
+              <label for="facilityRows">개별 시설 목록</label>
+              <select id="facilityRows" size="4" aria-describedby="facilityKeys"></select>
+              <p id="facilityKeys" class="sl-note">방향키로 고르고 Enter로 상세를 엽니다.</p>
+              <p id="facilityCount" class="sl-note" role="status"></p>
+              <div class="sl-actions">
+                <button type="button" id="facilityPrev" class="btn ghost">이전</button>
+                <button type="button" id="facilityNext" class="btn ghost">다음</button>
+                <button type="submit" id="facilityOpen" class="btn">시설 상세 보기</button>
+              </div>
+            </form>
+            <div id="facilityDetail" class="sl-detail" hidden></div>
+          </details>
           <div class="hero-map"><div id="mapApp"><p class="map-canvas is-wait" role="status">지도와 동 자료를 불러오는 중입니다.</p></div><!-- 2026-11-12: 지도 화면에 자료 기준연도가 잘 안 보여 "최신이 아니다"로 오해받았다(docs/research/data_refresh_2026-11-12.md 4절 3번). 연도는 하드코딩하지 않고 map.js가 index_map.json의 출처 메타에서 채운다(원칙 1). 못 읽으면 빈 채로 숨는다 --><p class="hero-basis" data-basis></p><noscript><p>지도는 자바스크립트를 켜야 보입니다. <a href="dong/index.html">행정동 목록</a>에서 동을 찾아 주세요.</p></noscript></div>
           <!-- R3 2: 동네 현황 카드는 지도·고른 동 카드 뒤(좁은 화면 DOM 순서). 넓은 화면은 explore-layout.js가 왼쪽 패널로 옮긴다 -->
           <p id="heroLive" class="hero-live"></p><!-- 2026-11-23 AX: 보이는 숫자판은 aria-live 없이(알림은 map.js .map-live 하나) -->

@@ -40,7 +40,7 @@
     const dash = box('section', 'mv-dash');
     dash.setAttribute('aria-label', '지금 지도 요약');
     dash.append(...take(['#heroLive', '#mapApp > .map-legend-line-box', '#mapApp > .map-ctlbox']));
-    body.append(...take(['#mapApp > .map-top']), dash, ...take(['#mapApp > .map-dongs']));
+    body.append(...take(['#facilityPicker', '#mapApp > .map-top']), dash, ...take(['#mapApp > .map-dongs']));
     foot.append(...take(['#mapApp > .map-bottom']));
     const links = footLinks(); if (links) foot.append(links);
     side.append(head, body, foot);
