@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <script src="frame-guard.js"></script>
+  <title>부산 부서별 업무 보기 | 리뉴맵</title>
+  <meta name="description" content="부산 재난안전과·도시재생과의 공개 지표와 근거를 확인하고 지도, 현장 점검과 공모 검토를 엽니다.">
+  <link rel="canonical" href="https://twozero3213-beep.github.io/renewmap-site/department.html">
+  <meta property="og:url" content="https://twozero3213-beep.github.io/renewmap-site/department.html">
+  <meta property="og:title" content="부산 부서별 업무 보기 | 리뉴맵">
+  <meta property="og:description" content="부산 재난안전과·도시재생과의 공개 지표와 현장 업무를 확인합니다.">
+  <meta property="og:image" content="https://twozero3213-beep.github.io/renewmap-site/og.png?v=20261123">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="department.css">
+  <script defer src="site.js?v=20261122-r24"></script>
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script defer src="cellpack.js"></script>
+  <script defer src="department.js"></script>
+  <script defer src="department-app.js"></script>
+</head>
+<body class="department">
+<main class="wrap" id="main">
+  <nav aria-label="관련 화면"><a href="index.html">리뉴맵 홈</a> · <a href="explore.html#map/21">부산 동네 지도</a></nav>
+  <h1>부산 부서별 업무 보기</h1>
+  <p>부서와 구·군을 골라 공개자료를 확인하고 현장 업무로 이어갑니다.</p>
+  <div class="dept-filters">
+    <label>부서 보기 <select id="deptRole"><option value="safety">재난안전과</option><option value="renewal">도시재생과</option></select></label>
+    <label>지역 <select id="deptArea" disabled></select></label>
+  </div>
+  <p id="deptStatus" class="dept-hint" role="status">부산 공개자료를 불러오고 있습니다.</p>
+  <noscript><p>업무 보기를 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <div class="dept-grid">
+    <section class="dept-panel" aria-labelledby="deptCardsTitle">
+      <h2 id="deptCardsTitle">핵심 지표</h2>
+      <ul id="deptCards" class="dept-cards"></ul>
+    </section>
+    <section class="dept-panel" aria-labelledby="deptMapTitle">
+      <h2 id="deptMapTitle">지역 지도</h2>
+      <div id="deptMap" aria-hidden="true"></div>
+      <p id="deptMapStatus" class="dept-hint">구·군을 선택하면 지도에 경계를 표시합니다.</p>
+      <a id="deptMapLink" href="explore.html#map/21">동네 지도에서 지표·시설 보기</a>
+    </section>
+    <section class="dept-panel" aria-labelledby="deptActionsTitle">
+      <h2 id="deptActionsTitle">업무 이어가기</h2>
+      <ul id="deptActions" class="dept-actions"></ul>
+    </section>
+  </div>
+  <section class="dept-panel dept-detail" id="deptDetail" aria-labelledby="deptDetailTitle" hidden>
+    <h2 id="deptDetailTitle" tabindex="-1">지표 근거</h2>
+    <p id="deptDetailBasis" class="dept-hint"></p>
+    <p id="deptDetailRule"></p>
+    <ul id="deptDetailLinks" class="dept-actions"></ul>
+    <div class="dept-table" id="deptDetailTable" hidden>
+      <table><caption id="deptDetailCaption">공개자료 상세</caption><thead id="deptDetailHead"></thead><tbody id="deptDetailRows"></tbody></table>
+    </div>
+    <button type="button" class="btn ghost" id="deptDetailClose">지표 카드로 돌아가기</button>
+  </section>
+  <section class="dept-panel dept-detail" id="shade-plan" aria-labelledby="shadeTitle" hidden>
+    <h2 id="shadeTitle">그늘막 설치안의 비용 대비 가중 인구</h2>
+    <p>선택한 반경에서 따로 조사한 인구와 예상 설치비를 입력합니다.<br>가중치와 반경은 비교를 위한 가정입니다.</p>
+    <form id="shadeForm">
+      <div class="shade-fields">
+        <label>조사 반경 <select name="radius"><option value="50">50m</option><option value="70" selected>70m</option><option value="100">100m</option></select></label>
+        <label>전체 거주 인구(명) <input name="total" type="number" min="1" step="1" required></label>
+        <label>65세 이상(명) <input name="elder" type="number" min="0" step="1" required></label>
+        <label>0~12세(명) <input name="child" type="number" min="0" step="1" required></label>
+        <label>설치 비용(만원) <input name="cost" type="number" min="0.01" step="0.01" required></label>
+        <label>65세 이상 가중치 <input name="elderWeight" type="number" min="0" step="0.1" value="1.8" required></label>
+        <label>0~12세 가중치 <input name="childWeight" type="number" min="0" step="0.1" value="1.5" required></label>
+      </div>
+      <button type="submit" class="btn">계산해 비교에 추가</button>
+      <button type="button" class="btn ghost" id="shadeExample">가상 예시 입력</button>
+      <button type="button" class="btn ghost" id="shadeClear" disabled>비교 지우기</button>
+    </form>
+    <p id="shadeStatus" role="status" aria-atomic="true"></p>
+    <div class="dept-table" id="shadeResults" hidden>
+      <table>
+        <caption>입력한 안의 상대 비교</caption>
+        <thead><tr><th scope="col">비교안</th><th scope="col">반경</th><th scope="col">고령 / 아동 가중치</th><th scope="col">가중 인구</th><th scope="col">설치비(만원)</th><th scope="col">1만원당 가중 인구</th><th scope="col">같은 조건 내 상대점수</th></tr></thead>
+        <tbody id="shadeRows"></tbody>
+      </table>
+    </div>
+    <p class="dept-hint">일반 인구에 가중치를 곱한 고령자·어린이 인구를 더하고 설치비(만원)로 나눕니다.<br>같은 반경과 가중치를 설정한 안 중 최솟값을 0점, 최댓값을 100점으로 표시합니다.<br>여러 안의 인구는 합산하지 않습니다.</p>
+  </section>
+  <details class="dept-panel dept-detail" id="deptNext">
+    <summary>다음 검토에 필요한 자료</summary>
+    <dl class="dept-conditions">
+      <dt>그늘막·정류장 미설치</dt><dd>정류장 전체와 설치 시설을 같은 기준일과 시설 식별번호로 대조합니다.</dd>
+      <dt>전년 동기 대비 변화</dt><dd>같은 기간·지역 경계·정의의 두 관측값이 있어야 비교합니다.</dd>
+      <dt>다부서 중복과 주민 체감</dt><dd>공간 단위와 기간을 맞추고, 기관·주민 기록은 중복과 공개 범위를 확인합니다.</dd>
+      <dt>온열질환 위험도</dt><dd>구·군 발생지 집계에 같은 연도 인구와 관측 기간을 확인합니다. 설치 전후 효과를 추정하려면 별도 실증이 필요합니다.</dd>
+    </dl>
+  </details>
+</main>
+</body>
+</html>

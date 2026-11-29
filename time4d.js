@@ -4,6 +4,7 @@
 (function (root) {
   'use strict';
   const YEAR_FROM = 1960;
+  const MAX_MAP_HEIGHT = 300;
   // v7: 동네 진단 지도와 같은 따뜻한 단계색(새 건물은 옅은 크림, 오래될수록 벽돌색). 날짜 없는 건물은 차가운 회색으로 따로 구분한다
   // v7 7회차: 30년 이상 한 단계면 원도심이 다 같은 적갈색이라 올해 화면에서 차이가 안 보였다 → 40년 이상을 더 짙게 나눈다
   const BANDS = [[0, '#f0e3c4', '20년 미만'], [20, '#e09a4c', '20~29년'], [30, '#a8452a', '30~39년'], [40, '#5c2214', '40년 이상']];
@@ -59,9 +60,12 @@
       for (let i = 0; i + 1 < flat.length; i += 2) ring.push([flat[i], flat[i + 1]]);
       if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) ring.push(ring[0]);
       const b = pk ? byPk.get(String(pk)) : null;
-      const f = Number(floors) || (b && Number(b.floors)) || 1;
-      const h = Number(height) > 0 ? Number(height) : f * 3;
-      out.push({ type: 'Feature', properties: { y: b ? aprYear(b) : -1, h: Math.min(h, 300), use: b ? b.main_use || '' : '' }, geometry: { type: 'Polygon', coordinates: [ring] } });
+      const gisHeight = Number(height);
+      const dataHeight = Number.isFinite(gisHeight) && gisHeight > 0 ? gisHeight : 0;
+      const estimatedFloors = dataHeight ? 0 : [Number(floors), Number(b?.floors)].find((n) => Number.isSafeInteger(n) && n > 0) || 0;
+      const h = Math.min(dataHeight || estimatedFloors * 3, MAX_MAP_HEIGHT);
+      out.push({ type: 'Feature', properties: { y: b ? aprYear(b) : -1, h, dataHeight, estimatedFloors, use: b?.main_use || '' },
+        geometry: { type: 'Polygon', coordinates: [ring] } });
     }
     return { type: 'FeatureCollection', features: out };
   }
@@ -73,6 +77,14 @@
   }
   // 그해까지 지어진 건물과 날짜 없는 건물만 보인다
   const filterExpr = (year) => ['<=', ['get', 'y'], year];
+  const geometryFilter = (year, extruded) => ['all', filterExpr(year), [extruded ? '>' : '==', ['get', 'h'], 0]];
+
+  function heightText({ h, dataHeight, estimatedFloors }) {
+    const metres = dataHeight || estimatedFloors * 3;
+    if (!metres) return '자료 없음 · 평면 표시';
+    const basis = dataHeight ? 'GIS 원자료' : '층수로 추정 · ' + estimatedFloors + '층 × 3m';
+    return metres + 'm · ' + basis + (h < metres ? ' · 지도에서 ' + h + 'm로 표시' : '');
+  }
 
   // 동네 진단 지도에서 넘어온 좌표(?lat&lng) → 그 자리를 담은 법정동. 외곽선 색인(bldg_outline/index.json)의 bbox로 고르고, 여럿이면 bbox 중심이 가장 가까운 동
   function dongAt(index, lng, lat) {
@@ -127,7 +139,7 @@
       .map((fields) => fields.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
 
-  const api = { comparisonPath, comparisonCsv, YEAR_FROM, BANDS, NO_DATE, aprYear, stats, crossYear, sinceYear, features, colorExpr, filterExpr, dongAt, csv, CSV_COLS, csvCell };
+  const api = { comparisonPath, comparisonCsv, YEAR_FROM, BANDS, NO_DATE, aprYear, stats, crossYear, sinceYear, features, colorExpr, filterExpr, heightText, dongAt, csv, CSV_COLS, csvCell };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.Time4D = api;
 
@@ -195,12 +207,14 @@
     $('t4App').classList.toggle('is-future', year > NOW);   // 올해 뒤는 지도 위에도 '가정' 표시(10회차: 미래 캡처가 사실처럼 돌 수 있다)
     // 동 목록·구역 계산의 대장 건물 수와 여기 숫자의 차이(사용승인일 없는 건물)를 그 자리에서 밝힌다(v7 평가: 5,207과 5,144가 왜 다른지 몰랐다)
     const spanOnly = blds.filter((b) => !b.use_apr_day && Array.isArray(b.use_apr_span) && b.use_apr_span.length).length;
-    $('t4NoDate').textContent = [s.noDate ? `완공된 날이 없는 ${fmt(s.noDate)}동은 회색으로 세우고 비율에서 뺍니다.` : '',
+    $('t4NoDate').textContent = [s.noDate ? `완공된 날이 없는 ${fmt(s.noDate)}동은 회색으로 표시하고 비율에서 뺍니다.` : '',
       // 원장(소개·구역 계산)과 몇 동 차이 나는지 밝힌다(v9: 반여동 92.6%·5,143동과 92.7%·5,144동이 설명 없이 달랐다)
       spanOnly ? `완공된 날이 연도만 적힌 ${fmt(spanOnly)}동은 그해로 셉니다. 소개·대상지 계산(건축물대장)은 이 건물을 날짜 없음으로 두어 비율이 조금 다를 수 있습니다.` : ''].filter(Boolean).join(' ');
     if (map && map.getLayer('b3d')) {
       map.setPaintProperty('b3d', 'fill-extrusion-color', colorExpr(year));
-      map.setFilter('b3d', filterExpr(year));
+      map.setPaintProperty('bflat', 'fill-color', colorExpr(year));
+      map.setFilter('b3d', geometryFilter(year, true));
+      map.setFilter('bflat', geometryFilter(year, false));
     }
   }
   function marks() {
@@ -325,16 +339,18 @@
           attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' });
         map.addLayer({ id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.4, 'hillshade-shadow-color': '#7d828a', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#5b6068' } }, 'building');
         map.addSource('b', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-        map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: 'b', filter: filterExpr(yearOf()),
+        map.addLayer({ id: 'bflat', type: 'fill', source: 'b', filter: geometryFilter(yearOf(), false),
+          paint: { 'fill-color': colorExpr(yearOf()), 'fill-opacity': 0.82, 'fill-outline-color': '#575151' } }, firstLabel);
+        map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: 'b', filter: geometryFilter(yearOf(), true),
           paint: { 'fill-extrusion-color': colorExpr(yearOf()), 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true } }, firstLabel);
         // 건물을 누르면 사용승인 연도·고른 해 기준 연수·용도·높이. 글은 DOM으로 넣는다(대장 값이 HTML로 해석되지 않게)
-        map.on('click', 'b3d', (e) => {
+        map.on('click', ['b3d', 'bflat'], (e) => {
           const p = e.features[0].properties, box = document.createElement('div');
           box.className = 't4-pop';
           const line = (k, v) => { const r = document.createElement('p'), b = document.createElement('b'); b.textContent = k; r.append(b, ` ${v}`); return r; };
           const yr = yearOf();
           box.append(line('완공', p.y > 0 ? `${p.y}년 · ${yr}년에 ${yr - p.y}년째` : p.y === 0 ? '날짜 없음' : '건축물대장과 잇지 못함'),
-            line('용도', p.use || '-'), line('높이', `${Math.round(p.h)}m`));
+            line('용도', p.use || '-'), line('높이', heightText(p)));
           new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
         });
         map.on('mouseenter', 'b3d', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -383,7 +399,7 @@
       map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { padding: 0, pitch: 55, bearing: -20, duration: 0 });
       map.setZoom(map.getZoom() + 0.6);
       paint();
-      $('t4Status').textContent = `${bf.name} 건물을 세웠습니다. 부속 건물까지 모두 세우고, 숫자는 날짜 있는 주건축물로 셉니다.`;
+      $('t4Status').textContent = `${bf.name} 건물 외곽선을 표시했습니다. 집계 비율은 날짜 있는 주건축물 기준입니다.`;
       $('t4Src').innerHTML = `외곽선·높이: ${esc(outline.name)}(기준일 ${esc(outline.base_date)}, ${esc(outline.license_type)}) · 완공된 날(사용승인일): ${esc(bf.source)}(기준일 ${esc(bf.hub_reference_date)})`;
       $('t4Cmp').disabled = false;
       prompt.hidden = true;
