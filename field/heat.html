@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="폭염 대비 현장 점검과 조치를 기기에 기록하고 월간 검토용 보고서를 만듭니다.">
+  <title>폭염 대비 점검·조치 | 리뉴맵</title>
+  <link rel="stylesheet" href="../pretendard.css">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="heat.css?v=20261129">
+  <script defer src="../frame-guard.js"></script>
+  <script defer src="heat.js?v=20261129"></script>
+  <script defer src="heat-app.js?v=20261129"></script>
+</head>
+<body class="heat">
+<main class="wrap">
+  <nav aria-label="관련 도구"><a href="index.html">현장 사진 기록</a> · <a href="../explore.html#map">우리 동네 지도</a></nav>
+  <h1>폭염 대비 점검·조치</h1>
+  <p>공공장소를 점검하고 조치 이력을 남깁니다. 저장한 기록으로 월간 검토용 보고서를 만듭니다.</p>
+  <p class="heat-notice">기록은 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 기록도 사라집니다. 필요한 보고서는 PDF로 보관하세요. 이름, 전화번호, 건강정보와 개인 주소는 입력하지 마세요.</p>
+  <noscript><p>현장 기록을 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <section class="heat-panel" aria-labelledby="inspectionHeading">
+    <h2 id="inspectionHeading">현장 점검 등록</h2>
+    <form id="inspection">
+      <div class="heat-grid">
+        <label>구·군<input name="area" required maxlength="30" placeholder="예) 부산 해운대구"></label>
+        <label>공공시설 또는 공공장소 이름<input name="site" required maxlength="80"></label>
+        <label>현장 확인일<input name="day" type="date" required></label>
+        <label>자료 출처<input name="source" maxlength="120" required placeholder="기관명과 문서·데이터 제목"></label>
+        <label>자료 기준일<input name="basis" type="date" required></label>
+        <label>담당 부서<input name="dept" required maxlength="40"></label>
+        <label>조치 기한<input name="due" type="date" required></label>
+        <label>현장 확인 내용<input name="note" required maxlength="240" placeholder="예) 쉼터 출입구 안내판 확인 필요"></label>
+      </div>
+      <button type="submit">점검 저장</button>
+      <p id="inspectionStatus" role="status"></p>
+    </form>
+  </section>
+  <section class="heat-panel" aria-labelledby="actionHeading">
+    <h2 id="actionHeading">조치·자료 변경 기록</h2>
+    <form id="action">
+      <div class="heat-grid">
+        <label>점검 기록<select name="target" required><option value="">먼저 점검을 저장해 주세요</option></select></label>
+        <label>변경 종류<select name="type">
+          <option value="working">조치 중</option><option value="done">완료</option>
+          <option value="review">재확인 필요</option><option value="source">자료 갱신 확인</option>
+          <option value="delayed">자료 갱신 지연 확인</option>
+        </select></label>
+        <label>처리일<input name="day" type="date" required></label>
+        <label>변경 근거<input name="note" required maxlength="240" placeholder="조치 결과 또는 갱신 확인 내역"></label>
+        <label data-source hidden>새 자료 출처<input name="source" maxlength="120"></label>
+        <label data-source hidden>새 자료 기준일<input name="basis" type="date"></label>
+      </div>
+      <button type="submit" disabled>변경 저장</button>
+      <p id="actionStatus" role="status"></p>
+    </form>
+  </section>
+  <section class="heat-panel" aria-labelledby="reportHeading">
+    <h2 id="reportHeading">월간 보고</h2>
+    <div class="heat-grid heat-controls">
+      <label>보고 월<input id="month" type="month" placeholder="YYYY-MM" required></label>
+      <label>구·군<select id="area"><option value="">전체 구·군</option></select></label>
+    </div>
+    <p class="heat-controls">저장된 기록에서 선택한 월 말까지의 점검과 조치를 집계합니다. 이전 월에 점검한 이월 건도 포함합니다. 이번 달은 오늘 기록까지 집계합니다.</p>
+    <button class="heat-controls" id="print" type="button" disabled>인쇄·PDF 저장</button>
+    <article id="report" aria-label="검토용 월간 보고서">
+      <h3 id="reportTitle">폭염 대비 월간 보고</h3>
+      <p id="summary" role="status"></p>
+      <p id="reportDate"></p>
+      <p>담당 부서 검토용 초안 · 저장된 현장 기록 기준</p>
+      <ol id="reportItems"></ol>
+    </article>
+  </section>
+</main>
+<script src="../site.js?v=20261122-r24"></script>
+</body>
+</html>

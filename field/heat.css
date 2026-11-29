@@ -1,0 +1,23 @@
+.heat main { max-width: 1100px; padding-block: 1.5rem 3rem; }
+.heat { line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.heat h1 { margin-block: .9rem .25rem; }
+.heat h2, .heat h3 { margin-block: 0 .6rem; }
+.heat-notice { background: #eaf4ef; border-left: .25rem solid #17604b; padding: .65rem 1rem; }
+.heat-panel { border: 1px solid #b7c4be; border-radius: .75rem; padding: clamp(.75rem, 3vw, 1.4rem); margin-top: 1rem; background: #fff; }
+.heat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; }
+.heat label { display: grid; align-content: start; gap: .25rem; min-width: 0; }
+.heat input, .heat select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .35rem; border: 1px solid #63796f; border-radius: .35rem; font: inherit; color: #14261e; background: white; }
+.heat button { min-height: 2.75rem; margin-top: .8rem; padding: .4rem .85rem; border: 0; border-radius: .35rem; background: #17604b; color: white; font: inherit; cursor: pointer; }
+.heat button:disabled { background: #54655c; cursor: default; }
+.heat :focus-visible { outline: .18rem solid #104ca3; outline-offset: .15rem; }
+.heat [hidden] { display: none; }
+.heat #report { border-top: 1px solid #b7c4be; margin-top: .95rem; padding-top: .95rem; }
+.heat #reportItems { padding-inline-start: 1.4rem; }
+.heat #reportItems > li { margin-block: .75rem; }
+.heat #reportItems p { margin-block: .15rem; }
+@media print {
+  .heat main { padding: 0; max-width: none; }
+  .heat main > :not(:last-child), .heat .heat-controls, .heat #reportHeading { display: none; }
+  .heat .heat-panel, .heat #report { border: 0; margin: 0; padding: 0; }
+  .heat #reportItems > li { break-inside: avoid; }
+}
