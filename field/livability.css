@@ -28,10 +28,24 @@
 .life fieldset { margin: 0 0 18px; padding: 14px; border: 1px solid #788980; border-radius: 8px; min-width: 0; }
 .life legend { font-weight: 700; padding-inline: 3px; }
 .life fieldset label { margin-block-end: 10px; }
-.life .btn { color: white; background: #085760; }
+.life .btn:not(:disabled):not(.ghost) { color: white; background: #085760; }
 .life-history { padding-inline-start: 22px; }
 .life-history li { border-block-end: 1px solid #d4dad6; padding-block: 7px; overflow-wrap: anywhere; }
 .life-history li p { margin: 3px 0; white-space: pre-wrap; }
+.life-handoff { display: block; margin-block: 16px; }
+.life-handoff summary { min-height: 44px; cursor: pointer; font-weight: 700; }
+.life-handoff summary span { margin-inline-start: 8px; color: #47534e; font-size: 0.9em; }
+.life-handoff-body { margin-block-start: 12px; }
+.life-handoff-list { list-style: none; padding: 0; margin-block: 0 14px; }
+.life-handoff-list li { padding-block: 8px; border-block-end: 1px solid #d4dad6; overflow-wrap: anywhere; }
+.life-handoff-list li p { margin: 3px 0; }
+.life-handoff-list button, .life-text-button { border: 0; padding: 6px 0; color: #085760; background: transparent; min-height: 44px; text-align: left; text-decoration: underline; font: inherit; font-weight: 700; cursor: pointer; }
+.life-handoff-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin-block: 12px; }
+.life-handoff-actions label { width: min(100%, 350px); }
+.life-handoff-actions select { min-height: 48px; }
+.life-handoff :is(h2, h3, button, input, select) { scroll-margin-block-end: 82px; }
+#lifeHandoffStatus { margin-block: 8px 12px; }
+#lifeHandoffStatus:empty { margin: 0; }
 .life [hidden] { display: none; }
 @media (min-width: 1100px) {
   .life-browse-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

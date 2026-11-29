@@ -17,12 +17,13 @@
   <link rel="stylesheet" href="../pretendard.css">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="livability.css?v=20261129-life">
+  <link rel="stylesheet" href="livability.css?v=20261129-handoff">
   <script src="../site.js?v=20261122-r24" defer></script>
   <script defer src="../vendor/leaflet/leaflet.js"></script>
   <script defer src="record.js?v=20261129-city"></script>
-  <script defer src="livability.js?v=20261129-life"></script>
-  <script defer src="livability-app.js?v=20261129-life"></script>
+  <script defer src="../save-file.js"></script>
+  <script defer src="livability.js?v=20261129-handoff"></script>
+  <script defer src="livability-app.js?v=20261129-handoff"></script>
 </head>
 <body class="life">
 <main class="wrap" id="main">
@@ -31,6 +32,33 @@
   <p>보행이 끊기는 구간, 화장실, 저녁·주말 돌봄과 주민공간을 살펴봅니다.</p>
   <p class="life-hint">부산 공개자료에서 출처를 확인한 지점입니다. 개방시간과 통행 상태는 방문 전에 확인해 주세요.</p>
   <noscript><p>지점과 현장 기록을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+  <details class="life-panel life-handoff" id="lifeHandoff">
+    <summary>현장 인계 <span id="lifePendingCount"></span></summary>
+    <div class="life-handoff-body">
+      <h2 id="lifePendingTitle" tabindex="-1">이어서 처리할 장소</h2>
+      <p class="life-hint" id="lifePendingStatus" role="status">기기에 저장한 기록을 확인하고 있습니다.</p>
+      <ul class="life-handoff-list" id="lifePending" hidden></ul>
+      <div class="life-handoff-actions">
+        <label>인계할 장소
+          <select id="lifeExportScope" disabled><option value="">미조치·재확인 전체</option></select>
+        </label>
+        <button class="btn" id="lifeExport" type="button" aria-describedby="lifeExportHint" disabled>인계 파일 받기</button>
+      </div>
+      <div class="life-handoff-actions">
+        <label>받은 인계 파일 열기
+          <input id="lifeFile" type="file" accept=".json,application/json" aria-describedby="lifeExportHint" disabled>
+        </label>
+      </div>
+      <p class="life-hint" id="lifeExportHint">선택한 장소의 이력과 메모가 파일에 들어갑니다.<br>업무용 경로로 전달하고, 신뢰하는 담당자에게 받은 파일을 열어 주세요.</p>
+      <p id="lifeHandoffStatus" role="status" aria-atomic="true"></p>
+      <section id="lifePreview" aria-labelledby="lifePreviewTitle" hidden>
+        <h3 id="lifePreviewTitle" tabindex="-1">받은 기록 확인</h3>
+        <ul class="life-handoff-list" id="lifePreviewRows"></ul>
+        <button class="btn" id="lifeImport" type="button" disabled>기록 추가</button>
+        <button class="btn ghost" id="lifeCancelImport" type="button">선택 취소</button>
+      </section>
+    </div>
+  </details>
   <div class="life-layout">
     <section class="life-panel" aria-labelledby="lifeBrowseTitle">
       <h2 id="lifeBrowseTitle">점검 장소 찾기</h2>
@@ -69,6 +97,7 @@
     <section class="life-panel" aria-labelledby="lifeName">
       <h2 id="lifeName" tabindex="-1">장소를 선택해 주세요</h2>
       <div id="lifeDetails" hidden>
+        <button id="lifeReturn" class="life-text-button" type="button" hidden>인계 목록으로</button>
         <p id="lifeOutsideFilter" class="life-hint" hidden>이 장소는 현재 검색 결과에 없습니다. 아래 기록은 이 장소에 연결됩니다.</p>
         <dl class="life-details">
           <dt>위치</dt><dd id="lifeAddress"></dd>

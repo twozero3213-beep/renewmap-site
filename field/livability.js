@@ -12,6 +12,9 @@
   const slotNames = ["weekday-evening", "sat", "sun"];
   const sourceUrl = (url) => typeof url === "string" && /^https:\/\/[^/\s]+\//.test(url);
   const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+  const handoffType = "renewmap-livability-handoff-v1";
+  // 사진이 없는 업무 메모 전용 파일이다. 큰 일반 JSON은 읽기 전에 걸러낸다.
+  const handoffLimit = 2 * 1024 * 1024;
 
   function isDay(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -80,5 +83,85 @@
     };
   }
 
-  return { labels, phases, outcomes, today, validSites, find, progress, nextEvent };
+  function pending(entries) {
+    return Array.from(entries).filter(({ events }) => progress(events).phase !== "check")
+      .sort((a, b) => a.events.at(-1).day.localeCompare(b.events.at(-1).day) || a.site.name.localeCompare(b.site.name, "ko"));
+  }
+
+  function makeHandoff(entries) {
+    return {
+      type: handoffType,
+      records: pending(entries).map(({ id, site, events }) => {
+        const { category, name, district, address } = site;
+        return { id, site: { category, name, district, address }, events };
+      }),
+    };
+  }
+
+  const proofKeys = ["agency", "title", "url", "dateKind", "date"];
+  const bounded = (value, length) => typeof value === "string" && value.trim() && value.length <= length;
+
+  function handoffProof(proof) {
+    if (proofKeys.some((key) => !bounded(proof?.[key], key === "url" ? 2048 : 180)) || !isDay(proof.date) ||
+        record.personalKinds(proof.agency + " " + proof.title).length) {
+      throw new Error("당시 자료 출처나 날짜가 빠진 기록이 있습니다.");
+    }
+    const link = new URL(proof.url);
+    if (link.protocol !== "https:" || !link.hostname.endsWith(".go.kr") || link.port || link.username || link.password) {
+      throw new Error("공공기관의 HTTPS 원문 주소가 아닌 출처가 있습니다.");
+    }
+    return Object.fromEntries(proofKeys.map((key) => [key, proof[key]]));
+  }
+
+  function readHandoff(data, latest = today()) {
+    if (data?.type !== handoffType || !Array.isArray(data.records) || !data.records.length) {
+      throw new Error("부산 생활환경 점검에서 받은 인계 JSON 파일을 선택해 주세요.");
+    }
+    const ids = new Set();
+    return data.records.map((entry) => {
+      const place = entry?.site;
+      if (typeof entry?.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(entry.id) || ids.has(entry.id) ||
+          typeof place?.category !== "string" || !Object.hasOwn(labels, place.category) || !["name", "district", "address"].every((key) =>
+            bounded(place[key], 240) && !record.personalKinds(place[key]).length) ||
+          !Array.isArray(entry.events) || !entry.events.length) {
+        throw new Error("인계 파일의 장소 정보나 기록 목록을 확인해 주세요.");
+      }
+      ids.add(entry.id);
+      const events = [];
+      for (const item of entry.events) {
+        const source = handoffProof(item?.proof);
+        const event = nextEvent(events, item, { source }, latest);
+        if (event.phase !== item.phase || typeof item.outcome !== "string" || event.outcome !== item.outcome || event.note !== item.note) {
+          throw new Error("단계·결과·메모가 맞지 않는 인계 기록이 있습니다.");
+        }
+        events.push(event);
+      }
+      if (progress(events).phase === "check") throw new Error("조치나 재확인이 필요한 장소만 인계할 수 있습니다.");
+      const { category, name, district, address } = place;
+      return { id: entry.id, events, site: {
+        id: entry.id, category, name, district, address, lat: null, lng: null, slots: [],
+        fromHandoff: true,
+        reference: "인계 파일에 남은 장소 정보입니다. 현재 공개 목록과 현장 상태를 확인해 주세요.",
+        source: events.at(-1).proof,
+      } };
+    });
+  }
+
+  function planHandoff(entries, local) {
+    return entries.map((entry) => {
+      const previous = local.get(entry.id);
+      const existing = previous?.events || [];
+      const overlap = entry.events.slice(0, existing.length);
+      const conflictAt = overlap.findIndex((incoming, i) => {
+        const old = existing[i];
+        return ["day", "phase", "outcome", "note"].some((key) => old[key] !== incoming[key]) ||
+          proofKeys.some((key) => old.proof?.[key] !== incoming.proof[key]);
+      });
+      return { entry, previous, conflictAt, conflict: conflictAt >= 0,
+        extra: conflictAt >= 0 ? [] : entry.events.slice(existing.length) };
+    });
+  }
+
+  return { labels, phases, outcomes, today, validSites, find, progress, nextEvent,
+    pending, makeHandoff, readHandoff, planHandoff, handoffLimit };
 });

@@ -3,12 +3,13 @@
   const model = window.RenewLivability;
   const $ = (id) => document.getElementById(id);
   const form = $("lifeForm"), fields = $("lifeFields"), outcome = $("lifeOutcome"), note = $("lifeNote");
+  const handoffFile = $("lifeFile"), handoffStatus = $("lifeHandoffStatus");
   const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
   const filters = { category: $("lifeCategory"), slot: $("lifeSlot"), query: $("lifeQuery") };
   const siteId = new URLSearchParams(location.search).get("site");
   const siteRecords = new Map(), markerById = new Map(), drafts = new Map();
   let sites = [], currentSites = new Set(), current, map, markers, normalView, mapWarning = "";
-  let db, saving = false;
+  let db, saving = false, reviewed, fileChoice = 0, fromHandoff = false;
 
   function openDB() {
     return new Promise((resolve, reject) => {
@@ -20,6 +21,7 @@
           opened.close();
           db = null;
           renderDetail();
+          renderHandoff();
         };
         resolve(opened);
       };
@@ -62,14 +64,44 @@
     });
   }
 
+  function applyHandoff(review) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("sites", "readwrite", { durability: "strict" });
+      const store = tx.objectStore("sites");
+      const request = store.getAll();
+      let result, cause;
+      request.onsuccess = () => {
+        try {
+          const existing = new Map(request.result.map((row) => [row.id, row]));
+          const plan = model.planHandoff(review.map(({ entry }) => entry), existing);
+          if (plan.some((row, i) => row.conflict || row.extra.length !== review[i].extra.length)) {
+            throw new Error("다른 창에서 기록이 바뀌었습니다. 파일을 다시 열어 확인해 주세요.");
+          }
+          result = plan.filter(({ extra }) => extra.length).map(({ entry, previous, extra }) => ({
+            id: entry.id,
+            site: previous?.site || sites.find((site) => site.id === entry.id) || entry.site,
+            events: [...(previous?.events || []), ...extra],
+          }));
+          for (const row of result) store.put(row);
+        } catch (error) {
+          cause = error;
+          tx.abort();
+        }
+      };
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(cause || new Error("인계 기록을 저장하지 못했습니다. 다시 시도해 주세요."));
+    });
+  }
+
   function selectedEvents() {
     return siteRecords.get(current?.id)?.events || [];
   }
 
-  function choose(site, moveFocus = true) {
+  function choose(site, moveFocus = true, viaHandoff = false) {
     if (saving || !site) return;
     if (current && !form.hidden) drafts.set(current.id, new FormData(form));
     current = site;
+    fromHandoff = viaHandoff;
     if (moveFocus) {
       const address = new URL(location.href);
       address.searchParams.set("site", site.id);
@@ -123,7 +155,7 @@
       if (site.id === current?.id) button.setAttribute("aria-current", "true");
       const record = siteRecords.get(site.id);
       button.append(text("small", [site.district, model.labels[site.category],
-        site.lat === null ? "주소·구간 안내" : "", !currentSites.has(site.id) ? "이전 공개 자료" : "",
+        site.lat === null ? "주소·구간 안내" : "", !currentSites.has(site.id) ? (site.fromHandoff ? "인계 파일 자료" : "이전 공개 자료") : "",
         record?.events.length ? model.progress(record.events).label : ""].filter(Boolean).join(" · ")));
       button.addEventListener("click", () => choose(site));
       row.append(button);
@@ -169,9 +201,189 @@
     return row;
   }
 
+  function proofLink(proof) {
+    const anchor = text("a", [proof.agency, proof.dateKind + " " + proof.date].join(" · ") + " (새 탭)");
+    anchor.title = proof.title;
+    anchor.href = proof.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    return anchor;
+  }
+
+  function eventRow(event) {
+    const row = text("li", "");
+    row.append(text("strong", [event.day, model.phases[event.phase], model.outcomes[event.outcome]].filter(Boolean).join(" · ")),
+      text("p", event.note), proofLink(event.proof));
+    return row;
+  }
+
+  function previewHistory(label, events) {
+    const list = document.createElement("ol");
+    list.className = "life-history";
+    list.append(...events.map(eventRow));
+    const detail = document.createElement("details");
+    detail.append(text("summary", label), list);
+    return detail;
+  }
+
+  function handoffRow(site, events, description, selectable) {
+    const row = text("li", "");
+    const name = text(selectable ? "button" : "strong", site.name);
+    const last = events.at(-1);
+    if (selectable) {
+      name.type = "button";
+      name.dataset.handoffSite = site.id;
+      name.addEventListener("click", () => choose(site, true, true));
+    }
+    row.append(name, text("p", [site.district, description, "최근 기록 " + last.day].join(" · ")), proofLink(last.proof));
+    return row;
+  }
+
+  function renderHandoff() {
+    const pending = model.pending(siteRecords.values());
+    const action = pending.filter(({ events }) => model.progress(events).phase === "action").length;
+    $("lifePendingCount").textContent = "미조치 " + action + "곳 · 재확인 " + (pending.length - action) + "곳";
+    $("lifePendingStatus").textContent = !db ? "기기 저장소를 열 수 없습니다."
+      : pending.length ? "" : "이 브라우저에 미조치·재확인할 장소가 없습니다. 받은 인계 파일을 열어 이어서 처리할 수 있습니다.";
+    $("lifePending").hidden = !pending.length;
+    $("lifePending").replaceChildren(...pending.map(({ id, site, events }) =>
+      handoffRow(sites.find((candidate) => candidate.id === id) || site, events, model.progress(events).label, true)));
+    const scope = $("lifeExportScope");
+    const selected = scope.value;
+    scope.replaceChildren(new Option("미조치·재확인 전체", ""), ...pending.map(({ site, id }) =>
+      new Option(sites.find((candidate) => candidate.id === id)?.name || site.name, id)));
+    scope.value = pending.some(({ id }) => id === selected) ? selected : "";
+    scope.disabled = $("lifeExport").disabled = !db || !pending.length;
+    handoffFile.disabled = !db;
+  }
+
+  function clearPreview() {
+    ++fileChoice;
+    reviewed = null;
+    $("lifePreview").hidden = $("lifeImport").disabled = true;
+    $("lifePreviewRows").replaceChildren();
+  }
+
+  $("lifeExport").addEventListener("click", async () => {
+    if (!db || saving) return;
+    const selected = $("lifeExportScope").value;
+    try {
+      const stored = await storedSites(db);
+      const file = model.makeHandoff(selected ? stored.filter(({ id }) => id === selected) : stored);
+      if (!file.records.length) {
+        handoffStatus.textContent = "현재 기기에 인계할 미조치·재확인 기록이 없습니다.";
+        return;
+      }
+      const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+      if (blob.size > model.handoffLimit) throw new Error(selected ? "한 장소의 인계 기록이 2MB를 넘습니다."
+        : "전체 인계 기록이 2MB를 넘습니다. 장소를 하나씩 골라 받아 주세요.");
+      model.readHandoff(file);
+      window.RenewSave.saveFile("리뉴맵-부산-생활환경-인계-" + model.today() + ".json", [blob], blob.type);
+      handoffStatus.textContent = "인계 파일에 " + file.records.length + "곳의 기록을 담았습니다.";
+    } catch (error) {
+      handoffStatus.textContent = error.message || "인계 파일을 만들지 못했습니다.";
+    }
+  });
+
+  handoffFile.addEventListener("change", async () => {
+    clearPreview();
+    handoffStatus.textContent = "";
+    const file = handoffFile.files[0], choice = fileChoice;
+    if (!file || !db || saving) return;
+    try {
+      if (file.size > model.handoffLimit) throw new Error("2MB 이하의 인계 JSON 파일을 선택해 주세요.");
+      const entries = model.readHandoff(JSON.parse(await file.text()));
+      const stored = await storedSites(db);
+      if (choice !== fileChoice) return;
+      reviewed = model.planHandoff(entries, new Map(stored.map((entry) => [entry.id, entry])));
+      const conflict = reviewed.some((row) => row.conflict);
+      $("lifePreviewRows").replaceChildren(...reviewed.map(({ entry, extra, conflict, conflictAt, previous }) => {
+        const phase = model.progress(entry.events).label;
+        const change = conflict ? "내용이 다른 기기 기록 있음"
+          : extra.length ? "기록 " + extra.length + "건 추가" : "이미 포함된 기록";
+        const site = sites.find((candidate) => candidate.id === entry.id) || entry.site;
+        const row = handoffRow(site, entry.events, phase + " · " + change, false);
+        if (extra.length) row.append(previewHistory("추가할 기록 내용", extra));
+        if (conflict) {
+          const detail = document.createElement("details");
+          const local = text("ul", ""), received = text("ul", "");
+          local.className = received.className = "life-history";
+          local.append(eventRow(previous.events[conflictAt]));
+          received.append(eventRow(entry.events[conflictAt]));
+          detail.append(text("summary", (conflictAt + 1) + "번째 다른 기록 비교"),
+            text("strong", "이 브라우저의 기록"), local,
+            text("strong", "받은 파일의 기록"), received);
+          row.append(detail);
+        }
+        return row;
+      }));
+      $("lifePreview").hidden = false;
+      $("lifeImport").disabled = conflict || !reviewed.some((row) => row.extra.length);
+      handoffStatus.textContent = conflict ? "내용이 다른 기록이 있어 추가를 멈췄습니다. 차이를 확인하고 보낸 담당자와 대조해 주세요."
+        : $("lifeImport").disabled ? "이미 포함된 기록입니다. 새로 추가할 내용이 없습니다." : "추가할 내용을 확인한 뒤 기록 추가를 눌러 주세요.";
+      $("lifePreviewTitle").focus();
+    } catch (error) {
+      if (choice === fileChoice) {
+        handoffFile.value = "";
+        handoffStatus.textContent = error instanceof SyntaxError || error instanceof TypeError
+          ? "인계 JSON 파일의 형식을 확인해 주세요." : error.message || "인계 파일을 읽지 못했습니다.";
+      }
+    }
+  });
+
+  $("lifeCancelImport").addEventListener("click", () => {
+    clearPreview();
+    handoffFile.value = handoffStatus.textContent = "";
+    handoffFile.focus();
+  });
+
+  $("lifeReturn").addEventListener("click", () => {
+    $("lifeHandoff").open = true;
+    const item = $("lifePending").querySelector('[data-handoff-site="' + current.id + '"]');
+    (item || $("lifePendingTitle")).focus();
+  });
+
+  $("lifeImport").addEventListener("click", async () => {
+    if (!reviewed || !db || saving || $("lifeImport").disabled) return;
+    const review = reviewed, previousPhase = model.progress(selectedEvents()).phase;
+    const draft = current && !form.hidden ? new FormData(form) : null;
+    saving = fields.disabled = handoffFile.disabled = $("lifeImport").disabled = $("lifeCancelImport").disabled = true;
+    try {
+      const result = await applyHandoff(review);
+      for (const row of result) {
+        siteRecords.set(row.id, row);
+        if (!sites.some((site) => site.id === row.id)) sites.push(row.site);
+      }
+      if (draft) {
+        if (model.progress(selectedEvents()).phase !== previousPhase) draft.delete("outcome");
+        drafts.set(current.id, draft);
+      }
+      clearPreview();
+      handoffFile.value = "";
+      renderList();
+      renderDetail();
+      renderHandoff();
+      handoffStatus.textContent = result.length + "곳의 인계 기록을 추가했습니다. 이어서 처리할 장소를 선택해 주세요.";
+      if (draft?.get("note") && model.progress(selectedEvents()).phase !== previousPhase) {
+        $("lifeStatus").textContent = "인계 뒤 다음 단계가 바뀌었습니다. 남겨 둔 메모를 확인한 뒤 저장해 주세요.";
+      }
+      $("lifePendingTitle").focus();
+    } catch (error) {
+      clearPreview();
+      handoffFile.value = "";
+      handoffStatus.textContent = error.message || "인계 기록을 추가하지 못했습니다.";
+      handoffFile.disabled = !db;
+      handoffFile.focus();
+    } finally {
+      saving = fields.disabled = $("lifeCancelImport").disabled = false;
+      handoffFile.disabled = !db;
+    }
+  });
+
   function renderDetail() {
     $("lifeDetails").hidden = !current;
     if (!current) return;
+    $("lifeReturn").hidden = !fromHandoff;
     $("lifeName").textContent = current.name;
     $("lifeAddress").textContent = current.address;
     $("lifePosition").textContent = current.position || (current.lat === null ? "주소·구간으로 확인" : "공개 자료의 위치");
@@ -203,17 +415,7 @@
     note.value = draft?.get("note") || "";
     form.hidden = !db;
     $("lifeLog").hidden = !events.length;
-    $("lifeHistory").replaceChildren(...events.map((event) => {
-      const row = text("li", "");
-      row.append(text("strong", [event.day, model.phases[event.phase], model.outcomes[event.outcome]].filter(Boolean).join(" · ")),
-        text("p", event.note));
-      const sourceLink = text("a", event.proof.agency + " · " + event.proof.dateKind + " " + event.proof.date + " (새 탭)");
-      sourceLink.href = event.proof.url;
-      sourceLink.rel = "noopener noreferrer";
-      sourceLink.target = "_blank";
-      row.append(sourceLink);
-      return row;
-    }));
+    $("lifeHistory").replaceChildren(...events.map(eventRow));
   }
 
   form.addEventListener("submit", async (event) => {
@@ -230,6 +432,7 @@
       drafts.delete(current.id);
       renderList();
       renderDetail();
+      renderHandoff();
       $("lifeStatus").textContent = model.phases[updated.events.at(-1).phase] + " 내용을 저장했습니다.";
     } catch (error) {
       if (error.latest) {
@@ -237,6 +440,7 @@
         siteRecords.set(current.id, error.latest);
         renderList();
         renderDetail();
+        renderHandoff();
       }
       $("lifeStatus").textContent = error.message || "기록을 저장하지 못했습니다.";
     } finally {
@@ -267,6 +471,7 @@
       siteRecords.set(entry.id, entry);
     }
     sites = [...visible.values()];
+    renderHandoff();
     initMap();
     if (siteId && visible.has(siteId)) choose(visible.get(siteId), false);
     else renderList();
