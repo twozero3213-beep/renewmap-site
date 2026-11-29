@@ -4,11 +4,13 @@
 #map .sl-ctl .sl-in { overflow: auto; padding: 0 12px 12px; }   /* 높이는 펼칠 때 safety-layer.js가 지도 높이에 맞춘다 */
 /* 펼친 동안은 왼쪽 아래 범례 카드보다 위에 둔다(Leaflet은 아래 모서리를 나중에 그려 위 모서리를 덮는다). 접으면 범례가 다시 위 */
 #map .leaflet-top.leaflet-left:has(> .sl-ctl[open]) { z-index: 1001; }
-#map .leaflet-tooltip.sl-tip { width: max-content; }   /* 지도 오른쪽 가까이에서 말풍선이 한 낱말 폭으로 좁아졌다 */
+#map .leaflet-tooltip.sl-tip { width: max-content; white-space: normal; }   /* 지도 오른쪽 가까이에서 말풍선이 한 낱말 폭으로 좁아졌다 */
+#map .leaflet-tooltip.sl-tip-moved::before { display: none; }   /* 자리를 옮긴 말풍선의 화살표는 점과 어긋난다(safety-layer.js placeTip) */
 .sl-note { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; color: var(--dim); }
 .sl-none { margin: 6px 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
-.sl-topic { margin: 0; padding: 0; border: 0; }
-.sl-topic legend { padding: 0; margin: 4px 0; font-weight: 700; }
+.sl-topic { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }   /* 2026-11-24 주제마다 접기: 확인란이 30개가 넘어 한 번에 늘어놓으면 찾기 어렵다 */
+.sl-topic > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.sl-topic > summary small { font-weight: 400; color: var(--dim); }
 .sl-opt { display: flex; align-items: flex-start; gap: 8px; min-height: 44px; padding: 4px 0; cursor: pointer; }
 .sl-opt input { margin-top: 4px; }
 .sl-opt small, .sl-card small, .sl-src { color: var(--dim); }
@@ -23,3 +25,19 @@
 .sl-list > li { padding: 6px 0; border-bottom: 1px solid var(--line, #dde2df); word-break: keep-all; }
 .sl-src { display: block; font-size: 13px; line-height: 1.5; }
 .sl-rows { max-height: 240px; overflow: auto; margin: 4px 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+/* 2026-11-23(가): 구·군 숫자 원의 숫자. 말풍선 모양(배경·테두리·꼬리)을 지우고 원 한가운데 흰 굵은 글자만 */
+#map .leaflet-tooltip.sl-count { padding: 0; border: 0; background: none; box-shadow: none; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; text-shadow: 0 0 2px rgba(0, 0, 0, .55); pointer-events: none; }
+#map .leaflet-tooltip.sl-count::before { display: none; }
+/* 2026-11-23(나): 지도 왼쪽 아래 범례 — 켜 둔 시설만 */
+#map .sl-legend { max-width: min(260px, calc(100vw - 80px)); padding: 4px 10px; background: var(--card, #fff); font-size: 14px; line-height: 1.5; color: var(--ink); }
+#map .sl-legend[hidden] { display: none; }
+#map .sl-legend.sl-under { visibility: hidden; }   /* 열린 점 설명과 겹치는 동안만 */
+#map .sl-legend details { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+#map .sl-legend .sl-lg-h { display: flex; align-items: center; min-height: 32px; font-weight: 700; cursor: pointer; }
+#map .sl-legend .sl-lg-h::before { content: '▸'; width: 16px; color: var(--dim); }
+#map .sl-legend details[open] > .sl-lg-h::before { content: '▾'; }
+#map .sl-legend ul { margin: 0; padding: 0; list-style: none; }
+#map .sl-legend li { display: flex; align-items: center; gap: 6px; }
+#map .sl-legend .sl-sw { margin-top: 0; }
+#map .sl-legend .sl-lg-t { margin: 4px 0 0; font-size: 13px; color: var(--dim); }
+#map .sl-legend .sl-lg-more { min-height: 32px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
