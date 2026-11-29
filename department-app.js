@@ -9,6 +9,7 @@
   const results = byId("shadeResults"), shadeStatus = byId("shadeStatus"), clear = byId("shadeClear");
   const files = new Map(), cases = [];
   const efficiencyNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
+  const showEfficiency = (value) => value > 0 && value < 0.001 ? "0.001 미만" : efficiencyNumber.format(value);
   let home, areas, boundary, renderVersion = 0, activeButton, example = false;
 
   function element(tag, value) {
@@ -188,7 +189,7 @@
     results.hidden = clear.disabled = cases.length === 0;
     byId("shadeRows").replaceChildren(...model.compareEfficiency(cases).map((entry, i) => row([
       (entry.example ? "가상 예시 " : "입력안 ") + (i + 1), entry.radius + "m", model.fmt(entry.elderWeight) + " / " + model.fmt(entry.childWeight),
-      model.fmt(entry.weighted), model.fmt(entry.cost), efficiencyNumber.format(entry.raw),
+      model.fmt(entry.weighted), model.fmt(entry.cost), showEfficiency(entry.raw),
       entry.score === null ? "비교점수 없음" : model.fmt(entry.score),
     ])));
   }
@@ -203,6 +204,7 @@
   clear.addEventListener("click", () => {
     cases.length = 0;
     form.reset();
+    form.elements.total.removeAttribute("aria-invalid");
     example = false;
     drawCases();
     shadeStatus.textContent = "비교표를 비웠습니다.";
@@ -214,13 +216,17 @@
     const result = model.efficiency({ ...values, example });
     if (!result) {
       shadeStatus.textContent = "고령자와 어린이의 합이 전체 인구를 넘지 않는지 확인해 주세요.";
+      form.elements.total.setAttribute("aria-invalid", "true");
       form.elements.total.focus();
       return;
     }
+    form.elements.total.removeAttribute("aria-invalid");
     cases.push(result);
     drawCases();
+    const terms = model.fmt(result.total - result.elder - result.child) + " + " + model.fmt(result.elder) + " × " +
+      model.fmt(result.elderWeight) + " + " + model.fmt(result.child) + " × " + model.fmt(result.childWeight);
     shadeStatus.textContent = (example ? "가상 예시" : "입력안") + " · 가중 인구 " + model.fmt(result.weighted) +
-      " · 1만원당 " + efficiencyNumber.format(result.raw);
+      " (" + terms + ") · 1만원당 " + showEfficiency(result.raw);
     for (const name of ["total", "elder", "child", "cost"]) form.elements[name].value = "";
     example = false;
   });

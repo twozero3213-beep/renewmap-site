@@ -272,6 +272,8 @@
       if (map2) map2.getSource('b').setData(lastGj);
     }
     $('t4Status').textContent = '건물을 불러오는 중입니다.';
+    const heightCoverage = $('t4HeightCoverage');
+    if (heightCoverage) heightCoverage.hidden = true;
     try {
       const bf = await getJson(`buildings/${code}.json`);
       if (epoch !== loadEpoch) return false;
@@ -400,6 +402,16 @@
       map.setZoom(map.getZoom() + 0.6);
       paint();
       $('t4Status').textContent = `${bf.name} 건물 외곽선을 표시했습니다. 집계 비율은 날짜 있는 주건축물 기준입니다.`;
+      const heightCoverage = $('t4HeightCoverage');
+      if (heightCoverage) {
+        let original = 0, estimated = 0;
+        for (const { properties } of gj.features) {
+          if (properties.dataHeight) original++;
+          else if (properties.estimatedFloors) estimated++;
+        }
+        heightCoverage.textContent = `전체 외곽선 ${fmt(gj.features.length)}개 · GIS 높이 ${fmt(original)} · 층수로 추정 ${fmt(estimated)} · 평면 표시 ${fmt(gj.features.length - original - estimated)}`;
+        heightCoverage.hidden = false;
+      }
       $('t4Src').innerHTML = `외곽선·높이: ${esc(outline.name)}(기준일 ${esc(outline.base_date)}, ${esc(outline.license_type)}) · 완공된 날(사용승인일): ${esc(bf.source)}(기준일 ${esc(bf.hub_reference_date)})`;
       $('t4Cmp').disabled = false;
       prompt.hidden = true;

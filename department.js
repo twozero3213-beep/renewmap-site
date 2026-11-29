@@ -10,6 +10,7 @@
   const city = "26";
   const explore = (area, query = "") => "explore.html" + query + "#map/21" + (area === city ? "" : "/" + area);
   const ministry = { label: "국토교통부 쇠퇴진단지표", href: "https://www.city.go.kr/portal/notice/opensys/contents02/link.do" };
+  const residentPopulation = { label: "KOSIS 행정동별 주민등록인구", href: "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B04005N" };
   const knownStatus = "자료 대조 필요";
   const asOf = (kind, date) => date ? [kind, date].filter(Boolean).join(" ") : "자료 날짜 미확인";
 
@@ -43,7 +44,8 @@
     cards.push({ id: "heat", label: "온열질환 응급실 신고",
       value: Number.isFinite(recent) ? last + "년 " + fmt(recent) + "명" : missing,
       basis: asOf(heat?.base_kind, heat?.base_date),
-      rule: "응급실 감시 기간의 신고입니다. 연도별 관측 기간을 확인한 뒤 비교합니다.",
+      rule: (heat?.partial_last && heat.base_date ? last + "년 값은 " + heat.base_date + "까지의 신고입니다. " : "") +
+        "2019년 이후 시·군·구는 증상 발생지 기준입니다. 연도별 감시 기간을 확인한 뒤 비교합니다.",
       links: publicSources(heat?.sources, area.code), headers: ["연도", "신고 인원", "기간 정보"],
       rows: (heat?.years || []).map((year, i) => [year, Number.isFinite(series?.[i]) ? fmt(series[i]) + "명" : missing,
         year === last && heat.partial_last ? "자료 기준일까지 집계" : "여름철 감시 자료"]),
@@ -79,6 +81,14 @@
     return { data, dates, denominator, old, totalRows: rows.length };
   }
 
+  function latestCell(dong, id) {
+    return dong.cells.reduce((latest, cell) => {
+      if (cell.indicator_code !== id) return latest;
+      return !latest || cell.base_year > latest.base_year ||
+        (cell.base_year === latest.base_year && (cell.reference_date || "") > (latest.reference_date || "")) ? cell : latest;
+    }, null);
+  }
+
   function currentDecline(doc, cityGlance, area) {
     if (area === city) {
       const busan = cityGlance?.sido?.find((entry) => entry.code2 === "21");
@@ -86,8 +96,7 @@
     }
     const unpacked = cellPack.unpack(doc || {});
     const rows = (unpacked.dongs || []).flatMap((dong) => {
-      const cell = dong.cells.reduce((latest, candidate) => candidate.indicator_code === "DECLINE_MET_COUNT" &&
-        (!latest || candidate.base_year > latest.base_year) ? candidate : latest, null);
+      const cell = latestCell(dong, "DECLINE_MET_COUNT");
       return cell ? [{ name: dong.name, value: cell.value, year: cell.base_year }] : [];
     });
     const years = new Set(rows.map((row) => row.year));
@@ -100,35 +109,47 @@
     const decline = currentDecline(emd, glance, area.code);
     const age = buildingAge(buildings, index, area.code);
     const localLiving = cellPack.unpack(living || {});
-    const aged = (localLiving.dongs || []).flatMap((dong) => {
-      const values = dong.cells.filter((cell) => cell.indicator_code === "POP_AGED65_PCT");
-      const cell = values.at(-1);
-      return Number.isFinite(cell?.value) ? [{ name: dong.name, cell }] : [];
+    const adminDongs = emd?.dongs || localLiving.dongs || [];
+    const localAge = new Map((localLiving.dongs || []).map((dong) => [dong.code7, latestCell(dong, "POP_AGED65_PCT")]));
+    const ageDates = new Set();
+    let agedCount = 0, populationCount = 0;
+    const aged = adminDongs.map((dong) => {
+      const cell = localAge.get(dong.code7);
+      if (!Number.isFinite(cell?.value)) return [dong.name, missing, "자료 날짜 미확인"];
+      agedCount++;
+      const date = cell.reference_date || cell.base_year;
+      ageDates.add(date);
+      return [dong.name, fmt(cell.value) + "%", date || "자료 날짜 미확인"];
     });
-    const first = aged[0]?.cell;
-    const ageDates = new Set(aged.map(({ cell }) => cell.reference_date || cell.base_year));
     const official = index?.sigungu?.find((entry) => entry.sido2 === "21" && entry.code5 === area.code);
+    const regionStatus = area.code === city ? null : !index ? "자료 불러오기 실패" : official ? null : "지역 코드 대조 필요";
     const vacantArea = vacant?.gus?.find((entry) => String(entry.gu) === official?.mois_code5);
-    const population = [];
-    for (const dong of emd?.dongs || []) {
+    const population = (emd?.dongs || []).map((dong) => {
       const samples = new Map(dong.series?.DECLINE_POP_TOTAL || []);
       const previous = samples.get(decline.year - 5), current = samples.get(decline.year);
-      if (Number.isSafeInteger(previous) && previous > 0 && Number.isSafeInteger(current) && current >= 0) {
-        population.push([dong.name, fmt(previous) + "명", fmt(current) + "명", fmt((current - previous) / previous * 100) + "%"]);
-      }
-    }
+      const observed = (value) => Number.isSafeInteger(value) && value >= 0;
+      const comparable = observed(previous) && previous > 0 && observed(current);
+      if (comparable) populationCount++;
+      return [dong.name, observed(previous) ? fmt(previous) + "명" : missing,
+        observed(current) ? fmt(current) + "명" : missing, comparable ? fmt((current - previous) / previous * 100) + "%" : "비교 기준 확인 필요"];
+    });
+    const coverage = (count) => adminDongs.length ? "자료 " + fmt(count) + " / " + fmt(adminDongs.length) + "곳" : "행정동 자료 보기";
+    const notCounted = decline.rows.filter((row) => !Number.isFinite(row.value)).length;
     return [
       { id: "decline", label: "쇠퇴 기준을 2개 이상 확인한 동",
         value: Number.isFinite(decline.old) ? fmt(decline.old) + " / " + fmt(decline.total) + "동" : missing,
         basis: asOf("기준연도", decline.year),
-        rule: "공개 원장의 3개 기준에서 2개 이상을 확인한 곳을 셉니다. 추가확인 요건은 확인 수에 더하지 않습니다.",
+        rule: "공개 원장의 3개 기준에서 2개 이상을 확인한 곳을 셉니다. 추가확인 요건은 확인 수에 더하지 않습니다." +
+          (notCounted ? " 기준 수를 확인하지 못한 " + fmt(notCounted) + "곳도 전체 동 수에 들어갑니다." : ""),
         links: [ministry, { label: "쇠퇴 기준 지도", href: explore(area.code, "?ind=DECLINE_MET_COUNT") }],
         headers: ["행정동", "확인한 기준 수", "기준연도"], rows: decline.rows.map((row) => [row.name, row.value ?? "추가확인", row.year ?? "미확인"]) },
       { id: "age", label: "30년 이상 건축물 비율",
-        value: age.denominator && age.dates.size === 1 ? fmt(age.old / age.denominator * 100) + "%" : missing,
+        value: !buildings ? "자료 불러오기 실패" : regionStatus ||
+          (age.denominator && age.dates.size === 1 ? fmt(age.old / age.denominator * 100) + "%" : missing),
         basis: age.dates.size === 1 ? asOf("건축물대장 기준일", [...age.dates][0]) : "기준일 확인 필요",
-        rule: "사용승인일이 있는 주건축물을 분모로 합산합니다. " + (age.denominator ?
-          fmt(age.old) + " / " + fmt(age.denominator) + "동, 자료가 있는 법정동 " + age.data.length + " / " + age.totalRows + "곳." : ""),
+        rule: "대장 기준일에 사용승인 후 만 30년 이상 지난 주건축물을 셉니다. 분모는 사용승인일이 있는 주건축물입니다. " + (age.denominator ?
+          fmt(age.old) + " / " + fmt(age.denominator) + "동, 자료가 있는 법정동 " + age.data.length + " / " + age.totalRows + "곳. " : "") +
+          "건물 나이 지도는 연 단위로 계산합니다. 공모에 사용하는 건축물 연한은 해당 공고·지침에서 확인합니다.",
         links: [{ label: "국토교통부 건축HUB 건축물대장 표제부", href: "https://www.data.go.kr/data/15134735/openapi.do" },
           { label: "리뉴맵 공개 지표 원장", href: "data/dashboard.json" },
           { label: "연도별 건물 나이", href: "time4d.html" }],
@@ -136,22 +157,23 @@
         rows: age.data.map((row) => [outlines?.files?.[row.code] ? { label: row.name, href: "time4d.html?bjd=" + encodeURIComponent(row.code) } : row.name,
           fmt(row.old), fmt(row.denominator), fmt(row.total)]) },
       { id: "older", label: "행정동별 65세 이상 인구 비율",
-        value: aged.length ? "자료 " + fmt(aged.length) + "곳" : "행정동 자료 보기",
-        basis: ageDates.size > 1 ? "행정동마다 기준일이 다릅니다" : first ? asOf("자료 기준일", first.reference_date || first.base_year) : "행정동 단위",
+        value: area.code !== city && !living ? "자료 불러오기 실패" : coverage(agedCount),
+        basis: ageDates.size > 1 ? "행정동마다 기준일이 다릅니다" : ageDates.size ? asOf("자료 기준일", [...ageDates][0]) : "행정동 단위",
         rule: "행정동별 65세 이상 인구를 해당 동의 전체 인구로 나눈 공개 비율입니다. 구·군 합계에는 인구 가중치가 필요합니다.",
-        links: [first?.source_url && { label: first.source_name || "65세 이상 인구 공개 출처", href: first.source_url },
-          { label: "고령 인구 지도", href: explore(area.code, "?ind=POP_AGED65_PCT") }].filter(Boolean),
+        links: [residentPopulation,
+          { label: "고령 인구 지도", href: explore(area.code, "?ind=POP_AGED65_PCT") }],
         headers: ["행정동", "65세 이상 비율", "자료 날짜"],
-        rows: aged.map(({ name, cell }) => [name, fmt(cell.value) + "%", cell.reference_date || cell.base_year || "미확인"]) },
+        rows: aged },
       { id: "population", label: "최근 5년 인구 증감",
-        value: population.length ? "행정동 " + fmt(population.length) + "곳" : "행정동 자료 보기",
+        value: area.code !== city && !emd ? "자료 불러오기 실패" : coverage(populationCount),
         basis: decline.year ? (decline.year - 5) + "년 말과 " + decline.year + "년 말" : "행정동 단위",
         rule: "같은 행정동 코드의 두 연말 주민등록인구 차이를 5년 전 인구로 나눕니다. 행정동 개편이 있었던 곳은 원자료에서 경계를 대조합니다.",
-        links: [{ label: "KOSIS 행정동별 주민등록인구", href: "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B04005N" },
+        links: [residentPopulation,
           { label: "동네 인구 시계열 보기", href: explore(area.code, "?ind=DECLINE_POP_TOTAL") }],
         headers: ["행정동", "5년 전 연말", "기준 연말", "증감률"], rows: population },
       { id: "vacant", label: "공개 빈집 집계",
-        value: !vacant ? "자료 불러오기 실패" : Number.isFinite(vacantArea?.total) ? fmt(vacantArea.total) + "호" : "해당 지역 공개 집계 없음",
+        value: !vacant ? "자료 불러오기 실패" : regionStatus ||
+          (Number.isFinite(vacantArea?.total) ? fmt(vacantArea.total) + "호" : "해당 지역 공개 집계 없음"),
         basis: asOf("조사 기준일", vacantArea?.base_date),
         rule: "구별 공개 조사·계획에 실린 집계입니다. 조사 시점과 분류가 다르면 합산과 순위 비교를 보류합니다.",
         links: [vacantArea?.url && { label: area.name + " 공개 원문", href: vacantArea.url },
