@@ -39,14 +39,21 @@
   }
 
   function placesCard(catalog, area, walkOnly = false) {
-    const places = (catalog?.sites || []).filter((site) => (area.code === city || site.district === area.name) &&
+    const hasList = Array.isArray(catalog?.sites);
+    const places = (hasList ? catalog.sites : []).filter((site) => (area.code === city || site.district === area.name) &&
       (!walkOnly || site.category === "walk"));
+    const links = [{ label: "부산 전체 생활환경 현장 인계", href: "field/livability.html#lifePendingTitle" }];
+    let value = hasList ? "이 구·군의 공개 목록 없음" : "자료 불러오기 실패";
+    let rule = walkOnly ? "공개 회의록과 공사·정비 안내에서 확인한 보행 구간입니다. 표에서 장소를 열어 통행 상태와 우회 경로를 기록합니다." :
+      "보행 구간·화장실·돌봄·주민공간 중 공개 출처를 확인한 장소를 셉니다.";
+    if (places.length) value = fmt(places.length) + (walkOnly ? "개 구간" : "곳");
+    else if (walkOnly && hasList) {
+      value = "공개 사례 미수록";
+      rule = "이 지역에서 공개 회의록이나 정비 안내로 확인해 수록한 보행 구간이 없습니다. 행정동별 보행사고와 지도 계단은 아래 비교표에서 확인할 수 있습니다.";
+      links.unshift({ label: area.name + " 보행사고·계단 비교표", href: "#walkStairs" });
+    }
     return { id: walkOnly ? "walk" : "places", label: walkOnly ? "보행로 현장 확인 구간" : "생활환경 공개 점검 장소",
-      value: !catalog ? "자료 불러오기 실패" : places.length ? fmt(places.length) + (walkOnly ? "개 구간" : "곳") : "이 구·군의 공개 목록 없음",
-      basis: asOf("목록 편집일", catalog?.revision),
-      rule: walkOnly ? "공개 회의록과 공사·정비 안내에서 확인한 보행 구간입니다. 표에서 장소를 열어 통행 상태와 우회 경로를 기록합니다." :
-        "보행 구간·화장실·돌봄·주민공간 중 공개 출처를 확인한 장소를 셉니다.",
-      links: [{ label: "부산 전체 생활환경 현장 인계", href: "field/livability.html#lifePendingTitle" }],
+      value, basis: asOf("목록 편집일", catalog?.revision), rule, links,
       headers: ["장소와 현장 점검", "구·군", "자료 날짜와 원문"], rows: places.map((site) => [
         { label: site.name, href: "field/livability.html?site=" + encodeURIComponent(site.id) }, site.district,
         { label: asOf(site.source.dateKind, site.source.date), href: site.source.url },
@@ -130,15 +137,15 @@
     const adminDongs = emd ? currentDongs(emd) : localLiving.dongs || [];
     const localAge = new Map((localLiving.dongs || []).map((dong) => [dong.code7, latestCell(dong, "POP_AGED65_PCT")]));
     const ageDates = new Set();
-    let agedCount = 0, populationCount = 0;
+    const ageRates = [];
+    let populationCount = 0;
     const aged = adminDongs.map((dong) => {
       const cell = localAge.get(dong.code7);
       const link = dongLink(dong.name, dong.code7, "POP_AGED65_PCT");
-      if (!Number.isFinite(cell?.value)) return [link, missing, "자료 날짜 미확인"];
-      agedCount++;
-      const date = cell.reference_date || cell.base_year;
-      ageDates.add(date);
-      return [link, fmt(cell.value) + "%", date || "자료 날짜 미확인"];
+      if (!Number.isFinite(cell?.value) || cell.value < 0 || cell.value > 100) return [link, missing, "자료 날짜 미확인"];
+      ageRates.push(cell.value);
+      ageDates.add(cell.reference_date);
+      return [link, fmt(cell.value) + "%", cell.reference_date || (cell.base_year ? cell.base_year + "년 · 기준일 미확인" : "자료 날짜 미확인")];
     });
     const official = index?.sigungu?.find((entry) => entry.sido2 === "21" && entry.code5 === area.code);
     const regionStatus = area.code === city ? null : !index ? "자료 불러오기 실패" : official ? null : "지역 코드 대조 필요";
@@ -154,6 +161,12 @@
         observed(current) ? fmt(current) + "명" : missing, comparable ? fmt((current - previous) / previous * 100) + "%" : "비교 기준 확인 필요"];
     });
     const coverage = (count) => adminDongs.length ? "자료 " + fmt(count) + " / " + fmt(adminDongs.length) + "곳" : "행정동 자료 보기";
+    const ageDate = ageDates.size === 1 && [...ageDates][0];
+    let ageSummary = coverage(ageRates.length);
+    if (ageDate) {
+      const low = fmt(Math.min(...ageRates)), high = fmt(Math.max(...ageRates));
+      ageSummary = "동별 " + low + (low === high ? "" : "~" + high) + "%";
+    }
     const notCounted = decline.rows.filter((row) => !Number.isFinite(row.value)).length;
     return [
       { id: "decline", label: "쇠퇴 3요건 중 2개 이상 해당하는 동",
@@ -178,8 +191,10 @@
         rows: age.data.map((row) => [outlines?.files?.[row.code] ? { label: row.name, href: "time4d.html?bjd=" + encodeURIComponent(row.code) } : row.name,
           fmt(row.old), fmt(row.denominator), fmt(row.total)]) },
       { id: "older", label: "행정동별 65세 이상 인구 비율",
-        value: area.code !== city && !living ? "자료 불러오기 실패" : coverage(agedCount),
-        basis: ageDates.size > 1 ? "행정동마다 기준일이 다릅니다" : ageDates.size ? asOf("자료 기준일", [...ageDates][0]) : "행정동 단위",
+        value: area.code === city ? "구·군별로 보기" : !living ? "자료 불러오기 실패" : ageSummary,
+        basis: area.code === city ? "구·군을 선택하면 동별 비율을 확인할 수 있습니다" :
+          ageDate ? coverage(ageRates.length) + " · " + asOf("자료 기준일", ageDate) :
+          ageDates.size > 1 ? "행정동 간 기준일 대조 필요" : "행정동별 자료 기준일 미확인",
         rule: "행정동별 65세 이상 인구를 해당 동의 전체 인구로 나눈 공개 비율입니다. 구·군 합계에는 인구 가중치가 필요합니다.",
         links: [residentPopulation,
           { label: "고령 인구 지도", href: explore(area.code, "?ind=POP_AGED65_PCT") }],

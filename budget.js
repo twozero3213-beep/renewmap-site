@@ -265,7 +265,8 @@
       + context(d, code5)
       + strip(groups, list.length) + srcLine(d) + missingDongs(groups, list)
       + (first ? `<h3 class="bd-sub">먼저 볼 곳</h3>${first}` : '')
-      + `<figure class="bd-fig">${scatter(list, groups.length, w)}<figcaption>표시 하나는 읍·면·동 한 곳입니다. 빈 원은 자료가 모두 있고 켜진 신호가 0개인 동, 마름모는 자료가 없는 신호가 있는 동입니다. 주민 수 자료가 없는 동은 아래 표에 있습니다. 카드와 표의 분수는 켜진 신호 수 / 자료가 있는 신호 수입니다.</figcaption></figure>`
+      + `<figure class="bd-fig"><p class="bd-lead">오른쪽으로 갈수록 주민이 많고, 위로 갈수록 켜진 신호가 많습니다.</p>`
+      + `${scatter(list, groups.length, w)}<figcaption>표시 하나는 읍·면·동 한 곳입니다. 빈 원은 자료가 모두 있고 켜진 신호가 0개인 동, 마름모는 자료가 없는 신호가 있는 동입니다. 주민 수 자료가 없는 동은 아래 표에 있습니다. 카드와 표의 분수는 켜진 신호 수 / 자료가 있는 신호 수입니다.</figcaption></figure>`
       + `<div class="bd-wrap">${table(d, list, theme, 0, 10, w < 480)}</div>`
       + (list.length > 10 ? `<details class="bd-more"><summary>나머지 ${list.length - 10}곳 보기</summary><div class="bd-wrap">${table(d, list, theme, 10, list.length, w < 480)}</div></details>` : '')
       + `<details class="bd-rules"><summary>신호 기준과 출처</summary>${legend(d, theme)}<ul class="bd-src">${(d.sources || []).map(s => `<li>${esc(s.for)}: ${esc(s.name)} · ${esc(s.base)}</li>`).join('')}</ul></details>`;

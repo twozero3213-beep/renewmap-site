@@ -1,6 +1,6 @@
 .life { color: #17221f; background: #f6f5f2; word-break: keep-all; }
 .life .wrap { max-width: 1240px; padding-block: 26px 54px; }
-.life nav { margin-block-end: 18px; }
+.life main > nav { margin-block-end: 18px; }
 .life h1 { margin-block: 0 8px; }
 .life h2, .life h3, .life h4 { margin-block: 0 12px; }
 .life p { margin-block: 0 12px; }

@@ -146,14 +146,11 @@ header.top .site-nav a[href$="about.html#contact"] { background: var(--card); co
 /* R3 1: ≤1023px에서는 site.js가 옛 메뉴를 '메뉴' 단추로 바꾼다. 그 전 한 순간 옛 메뉴가 두 줄로 꺾여 머리가 93px였다가 64px로 줄며 본문이 28px 올라갔다(768px CLS) → 스크립트가 켜져 있으면 처음부터 숨긴다. ≤720px 특정도 충돌 수정(2026-11-20 C17): (scripting) 미디어 대신 frame-guard.js가 head에서 붙이는 html.js로 나눈다(scripting을 모르는 브라우저도 첫 프레임이 같다) */
 @media (max-width: 1023px) { html.js header.top .site-nav { display: none; } }
 /* 아래 탭(홈·동네 찾기·현장 기록·보관함)은 휴대폰·태블릿에서만 */
-.tabbar a { white-space: normal; word-break: keep-all; text-align: center; line-height: 1.2; padding: 0 2px; }   /* r19: 다섯 칸. '현장 사진 기록'을 줄이지 않고 낱말 사이에서 두 줄로 */
 @media (min-width: 1024px) {
   .tabbar { display: none; }
   body { padding: 0; }
 }
 @media (max-width: 1023px) {
-  /* 아래 탭 자리(탭 64px + 윗선 1px)는 탭이 있는 화면에 한 번만 비운다(전에는 body 64px + 꼬리글 110px 두 번) */
-  body:has(.tabbar) { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
   header.top > .wrap:first-child { position: relative; }
   header.top .rm-menu-btn { display: inline-flex; align-items: center; }
   /* r16 M11: 200% 확대(640×360)·가로 휴대폰에서 시트가 화면보다 길어 '시범 과업 상담'이 잘렸다 → 시트 안에서 스크롤. 초점이 시트를 벗어나면 site.js가 닫는다 */

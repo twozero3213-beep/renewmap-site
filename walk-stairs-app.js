@@ -69,8 +69,8 @@
       for (const ref of new Set(list.map((r) => r.refs[kind]))) {
         const source = sources[kind][ref];
         if (!source) { append(label + " 출처"); continue; }
-        append(label + " 기준일", source.reference_date, source.source_url, source.source_name,
-          " (원장 " + (source.status || "상태 미확인") + ")");
+        const review = source.status === "미확인" ? "리뉴맵 대조 기록 없음" : "리뉴맵 대조 상태 " + (source.status || "미기재");
+        append(label + " 기준일", source.reference_date, source.source_url, source.source_name, " (" + review + ")");
       }
     }
   }

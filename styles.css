@@ -157,7 +157,7 @@ form.contact .consent-full summary { font-size: 15px; color: var(--green); }
 form.contact .consent-full ul { margin: 8px 0 0; padding-left: 1.2em; } form.contact .consent-full li { margin-bottom: 4px; }
 form.contact .form-note { margin: 0; font-size: 15px; color: var(--dim); }
 
-footer { padding: 36px 0; font-size: 15px; color: var(--dim); }   /* 아래 탭 자리(65px)는 rm6.css가 탭이 보이는 1023px 이하에서 body에 한 번 준다 */
+footer { padding: 36px 0; font-size: 15px; color: var(--dim); }
 footer a { color: var(--dim); }
 footer .links { display: flex; gap: 0 16px; flex-wrap: wrap; margin-bottom: 10px; }
 footer .links a { display: inline-flex; align-items: center; min-height: 44px; }   /* 누르기 영역 44px(감사 김슬아2, 기존 24px). 본문 속 메일 링크는 WCAG 2.5.8 글 안 예외 */
@@ -205,9 +205,15 @@ footer .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .eth-flow li::before { counter-increment: s; content: counter(s); position: absolute; top: -10px; left: 10px; background: var(--green); color: var(--on-green); font-size: var(--t-cap); font-weight: 700; width: 22px; height: 22px; border-radius: 50%; line-height: 22px; }
 .eth-note { font-size: 15px; color: var(--dim); }
 
-/* 주 메뉴 4개(찾기·업무별·현장·보관함). 1024px 미만은 하단 탭, 이상은 머리 메뉴만(rm6.css) */
-.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+/* 머리 메뉴가 없는 업무 화면은 넓은 폭에서 주 메뉴를 문서 끝에 둔다. */
+.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 1023px) {
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }
+  body:has(.tabbar) { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  html:has(.tabbar) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; color: var(--dim); text-decoration: none; font-size: 15px; font-weight: 600; transition: color .12s var(--ease), background-color .12s var(--ease); }
+.tabbar a { white-space: normal; word-break: keep-all; text-align: center; line-height: 1.2; padding: 0 2px; }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a:hover { color: var(--ink); }
 .tabbar a[aria-current="page"] { color: var(--soft-ink); background: var(--soft); }

@@ -30,7 +30,7 @@
     for (const part of label.split(/(\d{4}-\d{2}-\d{2})/)) {
       link.append(/^\d{4}-\d{2}-\d{2}$/.test(part) ? element("time", part) : part);
     }
-    link.href = url.href;
+    link.setAttribute("href", href);
     if (url.origin !== location.origin) link.rel = "noopener noreferrer";
     return link;
   }

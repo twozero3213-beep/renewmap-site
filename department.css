@@ -1,6 +1,6 @@
 .department { background: #f6f5f2; color: #17221f; word-break: keep-all; }
-.department .wrap { max-width: 1240px; padding-block: 24px 110px; }
-.department nav { margin-bottom: 16px; }
+.department .wrap { max-width: 1240px; padding-block: 24px 40px; }
+.department main > nav { margin-bottom: 16px; }
 .department h1 { margin: 0 0 8px; }
 .department h2 { margin: 0 0 12px; font-size: 1.25rem; }
 .department p { margin: 0 0 12px; }
