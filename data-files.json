@@ -367,6 +367,23 @@
    "snapshot_hash": null
   },
   {
+   "name": "walk_stairs.json",
+   "url": "https://twozero3213-beep.github.io/renewmap-site/data/national/walk_stairs.json",
+   "bytes": 34710,
+   "type": "object",
+   "top_level_keys": [
+    "rule_version",
+    "cells",
+    "signal_rules",
+    "sgg",
+    "sources",
+    "limits",
+    "dongs"
+   ],
+   "generated_at": null,
+   "snapshot_hash": null
+  },
+  {
    "name": "water_auto.json",
    "url": "https://twozero3213-beep.github.io/renewmap-site/data/national/water_auto.json",
    "bytes": 21944,

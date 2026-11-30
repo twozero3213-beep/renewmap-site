@@ -19,13 +19,16 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="department.css?v=20261130-work">
   <link rel="stylesheet" href="shelter-gap.css">
+  <link rel="stylesheet" href="walk-stairs.css">
   <script defer src="site.js?v=20261122-r24"></script>
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script defer src="cellpack.js"></script>
   <script defer src="department.js?v=20261130-registered"></script>
   <script defer src="shelter-gap.js"></script>
   <script defer src="shelter-gap-app.js"></script>
-  <script defer src="department-app.js?v=20261130-shelter"></script>
+  <script defer src="walk-stairs.js?v=20261130-fieldwork"></script>
+  <script defer src="walk-stairs-app.js?v=20261130-fieldwork"></script>
+  <script defer src="department-app.js?v=20261130-fieldwork"></script>
 </head>
 <body class="department">
 <main class="wrap" id="main">
@@ -79,6 +82,34 @@
   </section>
   <section class="dept-panel dept-detail" id="shelterGap" tabindex="-1" aria-label="행정동별 쉼터 빈틈" hidden>
     <p class="dept-hint">쉼터 비교를 열 수 없으면 페이지를 다시 불러와 주세요.</p>
+  </section>
+  <section class="dept-panel dept-detail" id="walkStairs" tabindex="-1" aria-labelledby="walkStairsTitle" hidden>
+    <h2 id="walkStairsTitle">고령 보행사고와 계단</h2>
+    <p class="dept-hint" role="status" aria-live="polite" aria-atomic="true">보행 비교 자료를 불러오고 있습니다.</p>
+    <div class="ws-content" hidden>
+      <p class="ws-summary"></p>
+      <p class="ws-sources dept-hint"></p>
+      <div class="sg-controls">
+        <label class="sg-toggle"><input type="checkbox"> 전체 읍·면·동 보기</label>
+        <label class="sg-sort">정렬 <select><option value="stairs">계단 많은 순</option><option value="walk">사고 다발지역 많은 순</option></select></label>
+      </div>
+      <div class="dept-table">
+        <table role="table">
+          <caption>교통안전·도로관리 참고 비교(판정·순위 아님)</caption>
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">읍·면·동</th><th role="columnheader" scope="col">65세 이상 비율</th><th role="columnheader" scope="col">사고 다발지역</th>
+            <th role="columnheader" scope="col">지도에 표시된 계단</th><th role="columnheader" scope="col">신호 조합</th>
+          </tr></thead>
+          <tbody role="rowgroup"></tbody>
+        </table>
+      </div>
+      <button class="btn ghost" type="button" hidden>더 보기</button>
+      <details>
+        <summary>신호 기준과 자료의 한계</summary>
+        <p class="ws-rules"></p>
+        <ul></ul>
+      </details>
+    </div>
   </section>
   <section class="dept-panel dept-detail" id="shade-plan" aria-labelledby="shadeTitle" hidden>
     <h2 id="shadeTitle">그늘막 설치안의 비용 대비 가중 인구</h2>

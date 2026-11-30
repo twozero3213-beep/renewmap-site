@@ -8,7 +8,9 @@
   const rowFilter = byId("deptRowFilter");
   const shade = byId("shade-plan"), form = byId("shadeForm");
   const shelter = byId("shelterGap");
-  const safetyAnchor = () => ["#shelterGap", "#shade-plan"].includes(location.hash);
+  const walkStairs = byId("walkStairs");
+  const walkViews = ["construction", "transport"];
+  const anchorViews = { "#shelterGap": ["safety"], "#shade-plan": ["safety"], "#walkStairs": walkViews };
   const results = byId("shadeResults"), shadeStatus = byId("shadeStatus"), clear = byId("shadeClear");
   const files = new Map(), cases = [];
   const efficiencyNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
@@ -70,7 +72,7 @@
     url.search = new URLSearchParams({ view: role.value, area: region.value });
     if (cardId) url.searchParams.set("card", cardId);
     if (cardId === "overlap" && filterId && filterId !== "two") url.searchParams.set("fields", filterId);
-    if (safetyAnchor() && role.value !== "safety") url.hash = "";
+    if (anchorViews[url.hash] && !anchorViews[url.hash].includes(role.value)) url.hash = "";
     if (url.href !== location.href) history.replaceState(null, "", url);
   }
 
@@ -166,6 +168,7 @@
     cards.setAttribute("aria-busy", "true");
     shade.hidden = !safety;
     shelter.hidden = !safety;
+    walkStairs.hidden = true;
     updateMap(area);
     const indicator = { renewal: "DECLINE_MET_COUNT", budget: "DECLINE_MET_COUNT", construction: "PARK_AREA_PER_CAPITA", transport: "BUS_STOP_DENSITY" };
     const mapHref = model.explore(area.code, safety ? "?layer=safety" : "?ind=" + indicator[view]);
@@ -218,10 +221,19 @@
       values = model.budgetCards({ budget, triage, livingIndex }, area);
       partial = !budget || !triage || !livingIndex;
     } else {
-      const [catalog, living, livingIndex] = await Promise.all([get("livability_busan.json"),
-        district && get("national/living/" + area.code + ".json"), get("national/living/index.json")]);
+      const [catalog, living, livingIndex, walkData] = await Promise.all([get("livability_busan.json"),
+        district && get("national/living/" + area.code + ".json"), get("national/living/index.json"), get("national/walk_stairs.json")]);
+      if (version !== renderVersion) return;
+      walkStairs.hidden = false;
+      const walkReady = window.RenewWalkStairs?.render(area, walkData);
+      const walkLink = element("a", "고령 보행사고와 계단 비교");
+      // 지표 카드를 열어 주소가 바뀌어도 선택한 필터를 유지하도록 같은 문서 안에서 이동한다.
+      walkLink.href = "#walkStairs";
+      const walkAction = element("li");
+      walkAction.append(walkLink);
+      byId("deptActions").prepend(walkAction);
       values = model.fieldWorkCards({ home, catalog, living, livingIndex }, area, view);
-      partial = !catalog || !livingIndex || (district && !living);
+      partial = !catalog || !livingIndex || (district && !living) || !walkReady;
     }
     if (version !== renderVersion) return;
     cards.replaceChildren(...values.map(makeCard));
@@ -233,11 +245,11 @@
     const selected = values.findIndex((card) => card.id === cardId);
     if (selected >= 0) showDetail(values[selected], cards.children[selected].firstElementChild, focus, filterId);
     else if (cardId) writeUrl();
-    if (safetyAnchor() && safety && version === 1) byId(location.hash.slice(1)).scrollIntoView();
     if (shelterReady && !(await shelterReady) && version === renderVersion) {
       status.textContent = scopeLabel + " · 일부 자료를 불러오지 못했습니다.";
       byId("deptRetry").hidden = false;
     }
+    if (version === 1 && version === renderVersion && anchorViews[location.hash]?.includes(view)) byId(location.hash.slice(1)).scrollIntoView();
   }
 
   async function showMap() {
@@ -324,9 +336,10 @@
     const params = new URLSearchParams(location.search);
     const requestedView = params.get("view");
     role.value = [...role.options].some((option) => option.value === requestedView) ? requestedView :
-      safetyAnchor() ? "safety" : "renewal";
+      anchorViews[location.hash]?.[0] || "renewal";
     for (const area of areas.values()) region.add(new Option(area.name, area.code));
-    region.value = areas.has(params.get("area")) ? params.get("area") : "21090";
+    const defaultArea = walkViews.includes(role.value) ? model.city : "21090";
+    region.value = areas.has(params.get("area")) ? params.get("area") : defaultArea;
     region.disabled = false;
     role.disabled = false;
     role.addEventListener("change", () => show());

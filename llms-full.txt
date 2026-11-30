@@ -287,6 +287,7 @@
 - scores.json (2,516,413바이트): 최상위 generated_at, rule_version, decision, method, sources, crime_unmatched, dongs; generated_at 2026-11-23T03:13:59+09:00; snapshot_hash 없음
 - scores_range.json (1,051,212바이트): 최상위 generated_at, rule_version, sensitivity, dongs; generated_at 2026-11-23T03:13:59+09:00; snapshot_hash 없음
 - shelter_gap.json (55,059바이트): 최상위 generated_at, rule_version, note, ratio, count, aged_rule, states, held_gu …; generated_at 2026-11-30T04:28:45+09:00; snapshot_hash 없음
+- walk_stairs.json (34,710바이트): 최상위 rule_version, cells, signal_rules, sgg, sources, limits, dongs; generated_at 없음; snapshot_hash 없음
 - water_auto.json (21,944바이트): 최상위 source, latest, cur, prev, note, sites; generated_at 없음; snapshot_hash 없음
 - water_quality.json (204,974바이트): 최상위 source, year, note, points; generated_at 없음; snapshot_hash 없음
 - https://twozero3213-beep.github.io/renewmap-site/data/national/emd/{시군구코드5}.json (252개): 파일마다 지문이 없어 index.json 지문으로 고정; generated_at 2026-11-20T23:24:31+09:00; snapshot_hash 4624f2ac4361e40535af1e259169c63f880c723f3391e8e81cd9f74fb7217a01
