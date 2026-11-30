@@ -1212,11 +1212,11 @@
     // 메일 요청은 단추가 아니라 한 줄 안내로(v9: 'HWPX 받기' 옆에 같은 모양으로 있어 둘의 차이를 몰랐다)
     `<p class="rp-mail-note">${DG ? '양식에 맞춰 사람이 다듬은 파일이 필요하면' : '이 기기에서 파일을 만들 수 없으면'} <a class="rp-mail" href="${esc(briefMailto(it, year, what))}">메일로 요청</a>하세요.</p>`;
   // 양식에 붙일 조각(문장 5개 이하 + 표 1개 + 출처 줄): 양식을 고르면 그 양식 항목 순서대로 만든다(data-frag-out). 양식 정의는 data/report_templates.json
-  function fragPanelHTML(sel, brief) {
+  function fragPanelHTML(sel, hasDongReview) {
     if (!DG || !DG.getTemplates()) return '';
     const ch = DG.fragmentChoices(), cur = sel && sel.id ? ch.find(c => c.id === sel.id) : null, is41 = !!cur && cur.id === FRAG_41;
     // r16: 4-1 양식이면 '4-1 표 초안', 다른 양식이면 '양식에 붙일 문장·표'. 기본은 4-1 양식이라 '양식을 고르세요' 빈 칸은 고른 양식이 없을 때만
-    const tools = cur ? `<p class="rp-frag-tools">${typeof DG.fragmentHwpx === 'function' ? `<button type="button" class="btn" data-frag-hwpx>한글 파일로 받기</button>` : ''}<button type="button" class="btn ghost" data-frag-print>이 표만 인쇄</button>${is41 && brief ? '<button type="button" class="btn ghost" data-open-dong-review aria-controls="whyDongReview">왜 이 동인가 보기</button>' : ''}</p>` : '';
+    const tools = cur ? `<p class="rp-frag-tools">${typeof DG.fragmentHwpx === 'function' ? `<button type="button" class="btn" data-frag-hwpx>한글 파일로 받기</button>` : ''}<button type="button" class="btn ghost" data-frag-print>이 표만 인쇄</button>${is41 && hasDongReview ? '<button type="button" class="btn ghost" data-open-dong-review aria-controls="whyDongReview">왜 이 동인가 보기</button>' : ''}</p>` : '';
     return `<section class="rp-g rp-frag" aria-labelledby="fragTitle"><h3 id="fragTitle">${is41 ? '신청서용 동네 현황표' : '양식에 붙일 문장·표'}</h3>${is41 ? '<p class="map-note">공모 신청서 4-1 도시쇠퇴현황 검토 표 칸에 붙이는 표입니다.</p>' : ''}` +
       `<div class="rp-frag-ctl"><label class="map-select">양식<select data-frag-preset>${cur ? '' : '<option value="">양식을 고르세요</option>'}${ch.map(c => `<option value="${esc(c.id)}"${cur && c.id === cur.id ? ' selected' : ''}>${esc(c.title.split(' · ')[0])}</option>`).join('')}</select></label>` +
       (cur && cur.variants.length > 1 ? `<label class="map-select">내용<select data-frag-variant>${cur.variants.map(v => `<option value="${esc(v.id)}"${v.id === sel.variant ? ' selected' : ''}>${esc(v.title)}</option>`).join('')}</select></label>` : '') + `</div>` +
@@ -1279,7 +1279,7 @@
     const sec3 = `<section class="rp-g"><h3>3. 기준 해당·추가확인 목록</h3>${gapsHTML(rows, { open: true })}</section>`;
     const sec4 = `<section class="rp-g"><h3>4. 출처·계산식</h3><div class="dg-tbl">${copyHead('출처·계산식')}<div class="table-wrap"><table class="rp-tbl"><caption class="sr-only">출처·계산식 · ${esc(it.name)}</caption><thead><tr><th>항목</th><th>값</th><th>출처</th><th>기준일</th><th>계산식</th><th>규칙 판본</th></tr></thead><tbody>${facts.map(r => { const s = srcOf(r);
       return `<tr><td>${esc(r.ind.label)}</td><td>${esc(rowText(r))}</td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</td><td>${esc(s.ref || (r.year ? `${r.year}년` : '출처 기록 없음'))}${ageSmall(s.ref)}</td><td>${esc(s.formula ? (DG && DG.readerText ? DG.readerText(s.formula) : s.formula) : '출처 기록 없음')}</td><td>${esc(s.rule || '출처 기록 없음')}</td></tr>`; }).join('')}</tbody></table></div></div></section>`;
-    const frag = fragPanelHTML(sel || '', brief);
+    const frag = fragPanelHTML(sel || '', Boolean(brief));
     return `<div class="rp-head"><p class="rp-crumb">${esc(here)}</p><h3 class="rp-title">${esc(it.name)} 동네 현황표·출처 모음</h3><div class="rp-tools">${fileTools(it, brief?.year ?? dy, '4-1 표·근거서', !frag.includes('data-frag-hwpx'))}</div></div>` +
       `${deliveryReviewHTML(brief)}<p class="rp-intro rp-src-line">${esc(srcHead('4. 출처·계산식'))}</p><p class="rp-intro rp-brief-head">${esc(BRIEF_HEAD)}</p><p class="rp-intro">${esc(here)} <small class="rp-code">(행정동 코드 ${esc(it.code)})</small> · 쇠퇴 지표 ${dy ? `${esc(dy)}년` : '최신 연도'} · 생활 지표는 항목별 기준연도</p>${frag}${sec1}${sec2}${sec3}${sec4}<p class="rp-foot">${esc(BRIEF_FOOT)}</p>`;
   }
@@ -2363,7 +2363,15 @@
     else if (s.matches('[data-frag-variant]')) { fragChoice = { ...fragChoice, variant: s.value }; paintFrag(); }
   });
   // 양식을 바꾸면 변형 드롭다운이 달라지므로 조각 패널을 통째로 다시 그린다
-  function refreshFrag() { const box = report.querySelector('.rp-frag'); if (box) { box.outerHTML = fragPanelHTML(fragChoice); report.querySelector('[data-frag-preset]')?.focus({ preventScroll: true }); } paintFrag(); }
+  function refreshFrag() {
+    const box = report.querySelector('.rp-frag');
+    if (box) {
+      report.dataset.fragWant = fragChoice.id;
+      box.outerHTML = fragPanelHTML(fragChoice, Boolean(report.querySelector('#whyDongReview')));
+      report.querySelector('[data-frag-preset]')?.focus({ preventScroll: true });
+    }
+    paintFrag();
+  }
   // 기기 안 AI: 한 번만 확인하고, 보고서가 열려 있으면 버튼 자리만 바꾼다
   let aiDet = null;
   const aiPaint = () => { const box = report && report.querySelector('[data-ai-dev]'); if (box) box.innerHTML = aiDevHTML(aiDet); };
