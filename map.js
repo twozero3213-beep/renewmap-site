@@ -1931,7 +1931,7 @@
   // r16 M7: 고른 동을 왼쪽 패널·오른쪽 서랍에 가리지 않는 칸에 맞춘다(검색·목록으로 고르면 그 동 경계로 확대).
   // 지도에서 누른 동(onMap)은 다 보이면 옮기지 않는다(누른 곳이 손 밑에서 달아나지 않게). 전에는 구 전체에 맞춰 어느 동인지 몰랐다
   function fitDong(code, onMap) {
-    if (!M || !M.emd) return;
+    if (!M || !M.emd || !M.el.clientWidth || !M.el.clientHeight) return;
     let lay = null;
     M.emd.eachLayer(l => { if (String(((l.feature || {}).properties || {}).code) === code) lay = l; });
     if (!lay || !lay.getBounds) return;
@@ -2754,7 +2754,11 @@
     // 칸 크기가 바뀌면(업무 패널 열기·휴대폰 순서) 경계층도 다시 재야 바탕과 어긋나지 않는다. 네이버 동기화는 resize 이벤트로 따라간다
     // r16: 숨었다(문서·조건 탭, 0×0) 다시 보일 때는 가운데를 지킨다(pan). 왼쪽 위를 지키면 4-1 표를 보고 돌아왔을 때 고른 동이 화면 밖이었다
     let hidden = false;
-    if ('ResizeObserver' in window) new ResizeObserver(() => { if (!el.clientWidth || !el.clientHeight) { hidden = true; return; } map.invalidateSize({ pan: hidden }); hidden = false; }).observe(el);
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (!el.clientWidth || !el.clientHeight) { hidden = true; return; }
+      map.invalidateSize({ pan: hidden });
+      if (hidden) { hidden = false; render(); }
+    }).observe(el);
     const src = () => state.index.source && state.index.source.name;
     map.createPane('water').style.zIndex = 450; // 수질 점은 경계층(overlayPane 400) 위. 동 층을 다시 만들어도 덮이지 않는다
     map.createPane('sg').style.zIndex = 395; // 시군구·시도 경계는 동 층(overlayPane 400) 아래. 경계가 동 층보다 늦게 와도 동을 덮지 않는다
@@ -3069,7 +3073,7 @@
   function fitView(v, m, active) {
     const L = window.L, inEmd = v.level === 'emd';
     const key = v.level + ':' + m.kind + ':' + (v.emdCode || (v.sigungu && v.sigungu.code5) || (v.sido && v.sido.code2) || '');
-    if (M.fitKey === key || m.kind === 'wait') return;
+    if (M.fitKey === key || m.kind === 'wait' || (M.el && (!M.el.clientWidth || !M.el.clientHeight))) return;
     // 숨은 탭에서 만든 지도는 크기를 0으로 기억한다. 탭을 연 바로 그 렌더에서는 ResizeObserver가 아직 돌지 않아 flyToBounds가 NaN 좌표로 던졌다(r19 ?preset=cctv) → 맞추기 전에 다시 잰다
     if (M.el && M.el.clientWidth && !M.map.getSize().x) M.map.invalidateSize({ pan: false });
     let b = null;

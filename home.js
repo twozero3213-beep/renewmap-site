@@ -44,6 +44,32 @@
     // r19: 56초 시연 창은 뺐다(r16부터 단추가 숨겨져 있었고, 영상이 4-1 표가 아닌 옛 흐름이다). 다시 찍으면 홈이 아닌 소개 쪽에 둔다
     const form = doc.getElementById('homeSearch');
     if (!form) return;
+    const folds = [...doc.querySelectorAll('[data-home-fold]')];
+    if (folds.length) {
+      const compact = win.matchMedia('(max-width: 640px)');
+      const reveal = hash => {
+        const fold = doc.getElementById(hash.slice(1))?.querySelector(':scope > [data-home-fold]');
+        if (fold) fold.open = true;
+      };
+      const sizeFolds = () => {
+        for (const fold of folds) fold.open = !compact.matches || fold.contains(doc.activeElement);
+        reveal(win.location.hash);
+      };
+      sizeFolds();
+      compact.addEventListener('change', sizeFolds);
+      win.addEventListener('hashchange', () => reveal(win.location.hash));
+      doc.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => reveal(a.hash)));
+      let closedForPrint = [];
+      win.addEventListener('beforeprint', () => {
+        if (closedForPrint.length) return;
+        closedForPrint = folds.filter(fold => !fold.open);
+        closedForPrint.forEach(fold => { fold.open = true; });
+      });
+      win.addEventListener('afterprint', () => {
+        closedForPrint.forEach(fold => { fold.open = false; });
+        closedForPrint = [];
+      });
+    }
     const input = doc.getElementById('homeQ'), hits = doc.getElementById('homeHits'), msg = doc.getElementById('homeMsg'), report = form.dataset.report || 'onepage';
     let index = null, loading = null;
     // 실패하면 다음 입력·검색 때 다시 받는다

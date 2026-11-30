@@ -5,8 +5,9 @@
   const status = document.getElementById('ruleCount');
   const reset = document.getElementById('ruleReset');
   const normalize = value => value.normalize('NFKC').toLowerCase();
+  // textContent: 이 표는 접힌 칸(details) 안에 있을 수 있고, 접힌 동안 innerText는 빈 글자라 검색이 0건이 됐다(2026-11-30)
   const rows = Array.from(document.querySelectorAll('#ruleRegister tr[data-rule]'), row => ({
-    row, text: normalize(Array.from(row.cells).slice(0, 2).map(cell => cell.innerText).join(' '))
+    row, text: normalize(Array.from(row.cells).slice(0, 2).map(cell => cell.textContent).join(' ')).replace(/\s+/g, ' ')
   }));
   function filter() {
     const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
