@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; connect-src 'self' https://renewmap-paid-review.scalyyew4.chatgpt.site; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+  <script src="frame-guard.js"></script>
+  <title>유료 검토 의뢰와 조회 | 리뉴맵</title>
+  <meta name="description" content="부산 지역 지표의 원자료 대조와 자료 공백 검토를 의뢰하고 견적·진행 상태·검토 결과를 확인합니다.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="paid-review.css">
+  <link rel="stylesheet" href="rm6.css">
+  <script defer src="cellpack.js"></script>
+  <script defer src="department.js?v=20261206-evidence"></script>
+  <script defer src="sheetjs-loader.js"></script>
+  <script defer src="paid-review-config.js"></script>
+  <script defer src="paid-review.js"></script>
+</head>
+<body class="review">
+<a class="skip" href="#main">본문으로 바로가기</a>
+<main class="wrap" id="main">
+  <nav class="review-crumb" aria-label="관련 화면"><a href="index.html">리뉴맵 홈</a> · <a href="pilot-scope.html">유료 검토 범위</a></nav>
+  <h1>유료 검토 의뢰와 조회</h1>
+  <p>부산 지역 지표의 원자료 대조나 자료 공백 검토를 요청할 수 있습니다. 담당자가 범위와 견적을 올리면 이곳에서 확인하세요. 계약과 결제는 별도 협의합니다.</p>
+  <nav class="review-tabs" aria-label="의뢰 업무">
+    <a href="#request" aria-current="page">새 의뢰</a><a href="#lookup">내 의뢰 조회</a><a href="#staff">담당자 업무</a>
+  </nav>
+  <noscript><p>의뢰를 접수하거나 조회하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <p id="apiNotice" class="review-notice" role="status" hidden></p>
+
+  <section class="review-panel" id="request" aria-labelledby="requestTitle">
+    <h2 id="requestTitle" tabindex="-1">검토 의뢰 접수</h2>
+    <form id="requestForm" method="post" autocomplete="off">
+      <fieldset id="requestFields" class="review-fields" disabled>
+        <legend>검토할 지역과 자료</legend>
+        <label>의뢰 기관 <select id="requestRole"><option value="district">지자체</option><option value="consultant">도시재생·정비 용역사</option></select></label>
+        <label>지역 <select id="requestArea" required></select></label>
+        <label>부서 보기 <select id="requestView" required></select></label>
+        <label>지표 <select id="requestCard"></select></label>
+        <label id="filterLabel" hidden>목록 조건 <select id="requestFilter"></select></label>
+        <label>검토 범위 <select id="requestScope"><option value="both">원자료 대조와 자료 공백 검토</option><option value="source">출처·기준일·분모 대조</option><option value="gaps">자료 공백과 보완 항목 검토</option></select></label>
+      </fieldset>
+      <p id="contextNotice" class="review-hint" role="status">부산 공개 지표를 불러오고 있습니다.</p>
+      <button type="button" class="btn ghost" id="retryContext" hidden>지역·지표 다시 불러오기</button>
+      <p><a id="departmentLink" href="department.html">선택한 조건의 무료 공개자료 보기</a></p>
+      <p class="review-hint">접수할 때는 위에서 고른 항목과 조회용 번호·키만 전송합니다. 이름이나 연락처를 입력할 필요가 없습니다.</p>
+      <button class="btn" id="requestSubmit" type="submit" disabled>검토 의뢰 접수하기</button>
+    </form>
+    <p id="requestMessage" role="status" aria-live="polite"></p>
+    <p id="quotaContact" hidden><a href="about.html#contact">일반 상담으로 이동</a></p>
+    <div id="receipt" hidden>
+      <h3 id="receiptTitle" tabindex="-1">의뢰를 접수했습니다</h3>
+      <p>조회번호 <strong id="receiptId" class="review-id"></strong></p>
+    </div>
+    <div id="credentialTools" hidden>
+      <p>조회번호와 조회키를 함께 보관해 주세요. 다른 기기에서도 두 값으로 견적과 납품 파일을 열 수 있습니다. 창을 닫은 뒤에는 조회키를 다시 발급받을 수 없습니다.</p>
+      <div class="review-actions">
+        <button class="btn" id="saveReceipt" type="button">번호·키 TXT 저장</button>
+        <button class="btn ghost" id="copyReceipt" type="button">번호·키 복사</button>
+        <button class="btn ghost" id="showReceipt" type="button" aria-expanded="false" aria-controls="visibleCredentials">번호·키 직접 보기</button>
+      </div>
+      <dl id="visibleCredentials" class="review-info" hidden>
+        <dt>조회번호</dt><dd id="shownNumber"></dd>
+        <dt>조회키</dt><dd id="shownKey"></dd>
+      </dl>
+      <label class="review-check"><input type="checkbox" id="receiptSaved"> 조회번호와 키를 보관했습니다</label>
+      <p id="saveMessage" role="status"></p>
+      <div class="review-actions">
+        <a href="#lookup">서버에서 접수 상태 보기</a>
+        <button id="newRequest" class="btn ghost" type="button" disabled>다른 의뢰 작성</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="review-panel" id="lookup" aria-labelledby="lookupTitle" hidden>
+    <h2 id="lookupTitle" tabindex="-1">내 의뢰 조회</h2>
+    <p>보관한 조회번호와 조회키를 입력하세요. 조회키를 가진 사람이 이 의뢰를 열 수 있습니다.</p>
+    <details><summary>조회 가능한 기간</summary><p>접수한 의뢰는 마지막 처리 후 90일간 조회할 수 있습니다. 견적 등록·검토 중에는 마지막 처리일과 납품 예정일 중 늦은 날부터 90일, 납품을 마치면 납품일부터 90일입니다.</p></details>
+    <form id="lookupForm" method="post" autocomplete="off">
+      <div class="review-fields">
+        <label>조회번호 <input id="lookupId" type="text" required maxlength="36" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+        <label>조회키 <input id="lookupKey" type="password" required maxlength="43" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <div class="review-actions">
+        <button class="btn" type="submit" id="lookupSubmit" disabled>의뢰 조회하기</button>
+        <button type="button" class="btn ghost" id="customerExit">조회 종료</button>
+      </div>
+    </form>
+    <p id="lookupMessage" role="status"></p>
+    <div id="customerResult" class="review-result" hidden>
+      <h3 id="customerTitle" tabindex="-1">조회한 의뢰</h3>
+      <div id="customerCase"></div>
+      <div id="quoteAction" hidden>
+        <p>견적 총액과 납품 예정일, 검토 범위를 확인한 뒤 요청해 주세요. 계약 체결과 결제는 별도로 협의합니다.</p>
+        <button class="btn" id="confirmQuote" type="button">이 견적으로 검토 요청</button>
+      </div>
+      <label class="review-input" id="fileRevisionLabel" hidden>받을 납품본 <select id="fileRevision"></select></label>
+      <div class="review-actions">
+        <button type="button" class="btn ghost" id="refreshCase">서버 상태 새로고침</button>
+        <button type="button" class="btn" id="downloadCase" hidden>납품 엑셀 받기</button>
+      </div>
+      <p id="correctionHelp" class="review-hint" hidden>근거표에 오류가 있으면 최초 납품 후 30일 안에 아래 메일로 알려 주세요. 무상 정정본은 이 의뢰에서 이전 판과 함께 받을 수 있습니다.</p>
+      <p><a id="caseMail">범위 변경·계약 협의·오류 알림 메일 작성(조회번호만 포함)</a></p>
+      <p id="fileMessage" role="status"></p>
+    </div>
+  </section>
+
+  <section class="review-panel" id="staff" aria-labelledby="staffTitle" hidden>
+    <h2 id="staffTitle" tabindex="-1">담당자 업무</h2>
+    <form id="staffForm" method="post" autocomplete="off">
+      <label class="review-input">담당자 운영키 <input id="staffKey" type="password" required autocomplete="off" spellcheck="false"></label>
+      <p class="review-hint">발급받은 운영키로 접속하세요. 담당자 화면을 나가면 키를 다시 입력해야 합니다.</p>
+      <button class="btn" id="staffSubmit" type="submit" disabled>접수 목록 열기</button>
+    </form>
+    <p id="staffMessage" role="status"></p>
+    <div id="staffWork" hidden>
+      <div class="review-actions">
+        <button id="staffRefresh" class="btn ghost" type="button">목록 새로고침</button>
+        <button id="staffExit" class="btn ghost" type="button">담당자 접속 종료</button>
+      </div>
+      <label class="review-input">검토할 의뢰 <select id="staffSelect"></select></label>
+      <button id="staffMore" type="button" class="btn ghost" hidden>더 보기</button>
+      <div id="staffDetail" class="review-result" hidden>
+        <h3>선택한 의뢰</h3>
+        <div id="staffCase"></div>
+        <form id="quoteForm" method="post">
+          <fieldset class="review-fields">
+            <legend>견적 작성</legend>
+            <label>부가세 포함 총액(원) <input id="quoteAmount" type="number" min="1" max="9999999999" step="1" required inputmode="numeric"></label>
+            <label>납품 예정일 <input id="quoteDue" type="date" required></label>
+            <label class="review-wide">견적에 포함할 범위 <select id="quoteScope"></select></label>
+          </fieldset>
+          <label class="review-check"><input type="checkbox" id="quoteTest"> 운영 시험 건(계약·매출 집계 제외)</label>
+          <button class="btn" id="quoteSubmit" type="submit">견적 등록</button>
+        </form>
+        <div id="startWork" hidden>
+          <p id="startHint"></p>
+          <button id="startButton" type="button" class="btn">검토 시작으로 변경</button>
+        </div>
+        <form id="deliveryForm" method="post" hidden>
+          <p id="revisionNotice" hidden></p>
+          <label class="review-input">납품할 엑셀(.xlsx, 최대 2 MiB) <input id="deliveryFile" type="file" required accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+          <p class="review-hint">공개자료로 작성한 근거표만 등록하세요. 개인정보나 기관 내부 원본이 든 파일은 등록할 수 없습니다. 서버에는 ‘근거표.xlsx’라는 이름으로 전달합니다.</p>
+          <p id="deliveryPreview" role="status"></p>
+          <button class="btn" id="deliverSubmit" type="submit" disabled>이 의뢰에 납품 파일 등록</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

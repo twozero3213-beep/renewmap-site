@@ -50,7 +50,7 @@
 <ul>
 <li>공개 도구는 설치와 로그인 없이 브라우저에서 씁니다.</li>
 <li>문서·CSV 만들기와 사진 가림은 이 기기 안에서 하고, 서버로 보내지 않습니다.</li>
-<li>입력한 자료가 리뉴맵 쪽 서버로 가는 것은 팀 보관을 고를 때뿐이고, 상담은 방문자의 메일 앱으로 보냅니다.</li>
+<li>팀 보관을 고르면 과업을 서버에 저장합니다. 일반 상담은 메일 앱에서 보냅니다. <a href="paid-review.html">유료 검토</a>는 접수·조회·납품을 누를 때 전용 서버에 연결합니다. 조회번호와 조회키를 함께 보관하세요.</li>
 <li>지도 화면은 지도 회사에 접속 IP와 보고 있는 지도 범위가 갑니다. 필지 찾기는 그 지점의 좌표를 국토교통부 브이월드에 보냅니다. 대상지 계산에서 도로·필지 참고자료 조회를 선택하고 계산하면 필지 번호의 본번으로 브이월드에 토지특성을 묻습니다.</li>
 <li>사이트를 여는 것만으로 호스팅(GitHub Pages)에 접속 IP와 요청 주소가 남습니다.</li>
 </ul>
@@ -62,6 +62,7 @@
 <div class="table-wrap" tabindex="0" role="region" aria-label="화면별 외부 접속 표"><table class="wide rm-stack">
 <thead><tr><th scope="col">화면</th><th scope="col">주소</th><th scope="col">사업자</th><th scope="col">목적</th><th scope="col">언제</th></tr></thead>
 <tbody>
+<tr data-page="paid-review.html"><td><a href="paid-review.html">유료 검토</a></td><td data-label="주소"><code>renewmap-paid-review.scalyyew4.chatgpt.site</code></td><td data-label="사업자">OpenAI Sites · Cloudflare</td><td data-label="목적">접수·견적·근거표 납품과 조회</td><td data-label="언제">신청자 또는 담당자가 접수·조회·처리할 때</td></tr>
 <tr data-page="about.html"><td><a href="about.html">서비스 소개</a></td><td data-label="주소"><code>cdnjs.cloudflare.com</code></td><td data-label="사업자">Cloudflare cdnjs (Leaflet)</td><td data-label="목적">지도 라이브러리 전송</td><td data-label="언제">허용 목록에만 있음(지금 화면은 요청하지 않음)</td></tr>
 <tr data-page="about.html"><td><a href="about.html">서비스 소개</a></td><td data-label="주소"><code>tile.openstreetmap.org</code></td><td data-label="사업자">OpenStreetMap 타일 서버</td><td data-label="목적">지도 이미지</td><td data-label="언제">허용 목록에만 있음(지금 화면은 요청하지 않음)</td></tr>
 <tr data-page="explore.html"><td><a href="explore.html">우리 동네</a></td><td data-label="주소"><code>oapi.map.naver.com</code> <code>nrbe.map.naver.net</code> <code>nrbe.pstatic.net</code> <code>map.pstatic.net</code> <code>static.naver.net</code> <code>ssl.pstatic.net</code> <code>kr-col-ext.nelo.navercorp.com</code></td><td data-label="사업자">네이버클라우드 (NAVER Maps)</td><td data-label="목적">동네 찾기 화면의 바탕지도. 네이버 지도 SDK가 여는 주소</td><td data-label="언제">‘배경지도 켜기’를 누를 때</td></tr>
@@ -133,7 +134,7 @@
 <ul>
 <li>리뉴맵은 클라우드 보안 인증(CSAP)·기관 보안성 검토·그 밖의 공식 인증을 거친 서비스가 아닙니다.</li>
 <li>팀 보관은 시험 운영이라 일반 가입을 받지 않습니다.</li>
-<li><a href="privacy.html">개인정보 처리방침</a>은 외부 법률 검토를 받지 않았습니다. 상태: 시행 중(2026-11-20) · 외부 법률 검토 뒤 개정 예정.</li>
+<li><a href="privacy.html">개인정보 처리방침</a>은 외부 법률 검토를 받지 않았습니다. 상태: 시행 중(2026-12-06) · 외부 법률 검토 뒤 개정 예정.</li>
 </ul>
 </section>
 </main>

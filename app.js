@@ -18,7 +18,7 @@
     if (el && el.tagName === 'A') track(el.dataset.track);
   });
 
-  // r16: 접수 서버가 없어 메일이 유일한 상담 길이다. 소개 상담 칸·감사 화면의 '주소 복사'
+  // 일반 상담 메일 주소는 소개와 감사 화면 양쪽에서 복사할 수 있다.
   document.querySelectorAll('[data-copy-addr]').forEach(function (button) {
     var out = button.parentNode.querySelector('[data-copy-addr-status]');
     var say = function (text) { if (out) out.textContent = text; };
@@ -78,13 +78,31 @@
     }
     message.addEventListener('input', editing);
     type.addEventListener('change', editing);
-    var context;
+    var context, paidHref = 'paid-review.html';
+    var paidLinks = document.querySelectorAll('[data-paid-review]');
+    // 조회가 끝나기 전에 클릭해 선택한 지표 없이 접수 화면으로 넘어가는 일을 막는다.
+    paidLinks.forEach(function (entry) {
+      entry.removeAttribute('href');
+      entry.setAttribute('aria-disabled', 'true');
+    });
     try {
       var response = await fetch('data/home_dashboard.json');
       if (response.ok) context = window.RenewDepartment.inquiryContext(await response.json(), params);
+      if (context) {
+        var evidenceURL = new URL(context.href, document.querySelector('link[rel="canonical"]').href);
+        publicHref = evidenceURL.href;
+        var selection = evidenceURL.searchParams;
+        selection.set('from', 'department');
+        paidHref += '?' + selection;
+      }
     } catch {
       status.textContent = '공개 근거를 불러오지 못했습니다. 문의 내용은 직접 작성할 수 있습니다.';
       return;
+    } finally {
+      paidLinks.forEach(function (entry) {
+        entry.href = paidHref;
+        entry.removeAttribute('aria-disabled');
+      });
     }
     if (!context) {
       status.textContent = '선택한 부서와 지표의 공개 근거를 확인할 수 없습니다. 문의 내용은 직접 작성할 수 있습니다.';
@@ -94,8 +112,6 @@
     var link = box.querySelector('[data-department-evidence]');
     link.textContent = label;
     link.href = context.href;
-    // 내려받은 초안에서도 공개 근거가 열리도록 사이트의 정식 주소를 사용한다.
-    publicHref = new URL(context.href, document.querySelector('link[rel="canonical"]').href).href;
     var reference = label + '\n' + publicHref;
     var departmentType = type.querySelector('[data-department-type]');
     departmentType.hidden = false;

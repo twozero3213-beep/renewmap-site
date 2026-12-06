@@ -54,7 +54,7 @@
 </script>
 <script src="cellpack.js" defer></script>
 <script src="department.js?v=20261206-evidence" defer></script>
-<script src="app.js?v=20261206-handoff" defer></script>
+<script src="app.js?v=20261206-paid-review" defer></script>
 <script src="site.js?v=20261122-r24" defer></script>
 <script src="site-motion.js" defer></script>
 <link rel="stylesheet" href="content-pages.css?v=20261122-r23">
@@ -212,7 +212,7 @@
             <li>다른 구역안 비교, 새 기준일·지표, 부산 밖 대상지, 신청서 표 전체 작성, 새 현장조사·출장, 사업성·감정평가, 외부 자문은 따로 정합니다.</li>
           </ul><p class="reply-time">공식 값은 도시재생종합정보체계 값을 그대로 쓰고, 리뉴맵은 원자료 재확인·출처표·서식 반영을 합니다.</p></details></dd>
           <dd class="about-opt-go"><a href="pilot-scope.html">맡기면 받는 것 보기</a></dd>
-          <dd class="about-opt-go"><a href="#contact-form" data-pilot-inquiry>상담하기</a></dd></div>
+          <dd class="about-opt-go"><a href="paid-review.html" data-paid-review>시범 과업 견적 문의</a></dd></div>
       </dl>
     </div>
   </section>
@@ -220,13 +220,16 @@
   <section id="contact" aria-labelledby="contactTitle">
     <div class="wrap">
       <h2 id="contactTitle">상담하기</h2>
+      <p class="about-contact-lead">구청 등 지자체 또는 용역사를 선택해 원자료 검토와 시범 과업의 견적을 문의할 수 있습니다.<br>이메일과 전화번호 없이 익명으로 접수하고, 받은 조회번호와 조회키로 처리 상태를 확인합니다.</p>
+      <p class="about-links"><a class="btn" href="paid-review.html" data-paid-review>견적 문의 접수하기</a></p>
+      <h3>메일로 일반 상담하기</h3>
       <p class="about-contact-lead">준비 중인 공모·용역과 대상 동을 메일로 알려 주세요. 대상 동·기준일·산출물을 함께 정합니다. 파일은 보내지 마세요. 기관 자료와 개인정보는 받지 않습니다.</p>
-      <!-- r16: 접수 서버(data-endpoint)가 없는 지금은 메일만 받는다. 이 화면이 접수하는 것처럼 읽히지 않게 첫 줄에 주소를 둔다.
-           r16 2차(B12): 사이트가 아무것도 받지 않으므로 메일 초안에는 필수 칸이 내용 하나뿐이고 동의 확인란이 없다. 회신 칸·동의(C1·C5)는 접수 서버를 붙일 때만 보인다(data-server-only, app.js) -->
+      <!-- 일반 메일 초안의 회신 칸과 동의(C1·C5)는 이 양식의 data-endpoint가 있을 때만 표시한다. -->
       <p class="contact-mail">메일 한 통이면 됩니다: <a href="mailto:renewmapteam@gmail.com">renewmapteam@gmail.com</a> <button type="button" class="link-btn" data-copy-addr="renewmapteam@gmail.com">주소 복사</button> <span class="form-note" role="status" data-copy-addr-status></span></p>
       <p class="form-note">메일은 Gmail(Google LLC, 미국)로 받습니다. 보내 주신 내용은 상담 답변과 시범 과업 일정 협의에만 씁니다. 보유 기간: 마지막 연락일부터 1년. 국외 이전과 자세한 내용은 <a href="privacy.html">개인정보 처리방침</a>에 있습니다.</p>
+      <p class="about-links"><a href="#contact-form" data-pilot-inquiry>시범 과업 견적 메일 초안 작성</a></p>
       <div class="about-contact">
-      <!-- data-endpoint가 비어 있으면 문의 내용을 복사·저장하거나 메일 앱 초안만 연다. 견적 요청은 비용과 범위의 링크(data-pilot-inquiry)가 유형·초안을 채운다 -->
+      <!-- data-endpoint가 비어 있으면 문의 내용을 복사·저장하거나 메일 앱 초안만 연다. -->
       <form class="contact" id="contact-form" data-endpoint="" data-mailto="renewmapteam@gmail.com" novalidate>
         <div class="about-pair" data-server-only hidden>
         <label><span>소속(회사·기관) <small class="form-req">(필수)</small></span><input name="org" autocomplete="organization" required data-label="소속"></label>
@@ -286,7 +289,7 @@
         <dl>
           <div><dt>받는 것</dt><dd>대상지 근거표를 파일로 드립니다. 주소마다 건축물대장에서 찾은 건물, 주용도, 구조, 완공된 날(사용승인일), 20년 넘음, 까닭을 적습니다. 못 찾은 주소는 까닭과 함께 따로 적습니다. 20년 넘은 건물 비율은 완공된 날이 없는 건물을 넣은 값과 뺀 값을 같은 크기로 적고, 동수 기준과 연면적 기준을 함께 적습니다. 근거 조문(도시재생법 시행령 제17조, 부산 정비 조례)을 붙입니다. 신청서용 동네 현황표의 행정동 값은 참고 칸으로 붙입니다.</dd></div>
           <div><dt>비용</dt><dd>시범 제안가 99만원(부가세가 붙어도 총액 108만 9천원 이내, 최종 금액은 계약 전 확정) · 과업 1건·사업대상지 1곳·기준일 1개 기준. 시범 과업은 과업 1건에 한 번 내는 값입니다. 매달 내는 값이 아닙니다.</dd></div>
-          <div><dt>회신</dt><dd>보내 주신 문의에는 이메일로 답합니다.</dd></div>
+          <div><dt>메일 회신</dt><dd>보내 주신 문의에는 이메일로 답합니다.</dd></div>
           <div><dt>직접 메일</dt><dd><a href="mailto:renewmapteam@gmail.com">renewmapteam@gmail.com</a></dd></div>
           <div><dt>개인정보</dt><dd>메일은 Gmail(Google LLC, 미국)로 받습니다. 보내 주신 내용은 상담 답변과 시범 과업 일정 협의에만 씁니다. 보유 기간과 국외 이전은 <a href="privacy.html">개인정보 처리방침</a>에 있습니다.</dd></div>
         </dl>
