@@ -52,7 +52,9 @@
  ]}
 ]}
 </script>
-<script src="app.js" defer></script>
+<script src="cellpack.js" defer></script>
+<script src="department.js?v=20261206-evidence" defer></script>
+<script src="app.js?v=20261206-handoff" defer></script>
 <script src="site.js?v=20261122-r24" defer></script>
 <script src="site-motion.js" defer></script>
 <link rel="stylesheet" href="content-pages.css?v=20261122-r23">
@@ -201,7 +203,7 @@
           <dd><b>계약·정산</b> 견적·계약 때 공급자 정보와 세금계산서 발행 방법을 함께 안내합니다. 범위·무상 수정 30일·납기·지급 조건은 견적서와 계약서에 적습니다.</dd>
           <dd><details class="rm-disclosure"><summary>포함 내용과 별도 협의</summary><ul class="about-scope">
             <li>무료 대상지 계산에 더해 사람이 아래 일을 하고, 대상지 근거표와 출처·추가확인 조서로 드립니다.</li>
-            <li>① 사람이 다시 확인한 검토표. 추가확인 칸과 못 찾은 주소는 사람이 건축물대장 원문과 다시 맞춰 값·출처·까닭을 검토표에 적습니다. 원문으로도 정하지 못한 칸은 추가확인으로 남깁니다. 비워 두지 않습니다. 셈하는 방법의 선택지와 그 값, 신청서에 붙일 주석 문구 초안을 함께 드립니다. 어느 값을 쓸지는 용역사가 고릅니다. 예: 부산 중구의 20년 넘은 건물 비율은 완공된 날이 없는 건물을 분모에 넣으면 46.7%, 빼면 88.1%입니다. 확인 항목 수는 견적 때 함께 정합니다.</li>
+            <li>① 사람이 다시 확인한 검토표. 추가확인 칸과 못 찾은 주소는 사람이 건축물대장 원문과 다시 맞춰 값·출처·까닭을 검토표에 적습니다. 원문으로도 정하지 못한 칸은 추가확인으로 남깁니다. 비워 두지 않습니다. 셈하는 방법의 선택지와 그 값, 신청서에 붙일 주석 문구 초안을 함께 드립니다. 어느 값을 쓸지는 용역사가 고릅니다. 건축HUB 부산 중구 주건축물, 2026-10-26 기준. 20년 이상 4,768동은 전체 10,204동의 46.7%, 20년 경과 여부를 확인할 수 있는 5,409동의 88.1%입니다. 확인 항목 수는 견적 때 함께 정합니다.</li>
             <li>② 공통키 검토. '두 자료 공통키 대조'에서 받은 대조 CSV(개인정보 열이 자동으로 빠진 본)만 받아 짝이 없거나 겹친 건을 공공 원자료로 확인합니다. 원본 파일과 소유자 명부는 받지 않습니다.</li>
             <li>③ 공모 서식 반영. 한글(HWPX)로 드리며, 한/글에서 열리는지 확인하기 전에는 '열림 확인 후 제공'으로 둡니다.</li>
             <li>④ 검수 기준은 두 가지입니다. 합의한 기준일과 출처를 적고, 못 찾은 주소와 추가확인 칸은 목록에 빠짐없이 남깁니다. 초안 검토 뒤 요청을 모아 보완을 한 번 합니다.</li>
@@ -234,6 +236,10 @@
         <label><span>이메일 <small class="form-req">(필수)</small></span> <small class="form-hint">회사·기관 대표 메일을 권합니다.</small><input name="email" type="email" autocomplete="email" required data-label="이메일"></label>
         <label><span>전화번호 <small class="form-req">(선택)</small></span> <small class="form-hint">회사·기관 대표번호만 적어 주세요. 개인 휴대전화번호는 적지 않으셔도 됩니다.</small><input name="tel" type="tel" autocomplete="tel" inputmode="tel"></label>
         </div>
+        <p class="form-note" data-department-inquiry hidden>선택한 공개 근거 · <a data-department-evidence></a>
+          <button type="button" class="link-btn" data-attach-department>문의에 이 근거 추가</button>
+          <span>공개 근거표는 무료입니다. 원자료를 사람이 다시 확인할 항목과 납품 범위는 견적에서 정합니다.</span>
+        </p>
         <div class="about-pair about-pair-msg">
         <label>문의 유형
           <select name="type">
@@ -242,6 +248,7 @@
             <option>지자체·센터 모니터링</option>
             <option>제휴</option>
             <option>기타</option>
+            <option data-department-type hidden>부서 유료 검토·실증 문의</option>
           </select>
         </label>
         <label><span>내용 <small class="form-req">(필수)</small></span><textarea name="message" rows="5" required data-label="내용" placeholder="대상 동(예: 반여1동), 공모·용역 종류, 필요한 때(예: 신청서 접수 전)를 적어 주세요. 주민등록번호·계좌·건강 정보·개인 사진은 적지 마세요."></textarea></label>

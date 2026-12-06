@@ -15,7 +15,7 @@
 | JSZip (`office/jszip.min.js`) | 3.10.1 | MIT 또는 GPL-3.0 중 MIT 선택 | pptx·odt 안의 글자 읽기, docx-preview 의존 | https://github.com/Stuk/jszip |
 
 - pdf.js 3.11.174는 `isEvalSupported:false`로 열어 글꼴 처리 취약점(CVE-2024-4367)을 막는다.
-- SheetJS는 0.18.5의 알려진 취약점(프로토타입 오염·ReDoS)이 고쳐진 0.20.3을 공식 CDN(cdn.sheetjs.com)에서 받아 두었다. 문서 열기에서 사용자가 고른 파일을 읽고, 폭염 현장 점검에서 선택한 월·구군의 미완료 인계표를 브라우저 안에서 XLSX로 작성한다.
+- SheetJS는 0.18.5의 알려진 취약점(프로토타입 오염·ReDoS)이 고쳐진 0.20.3을 공식 CDN(cdn.sheetjs.com)에서 받아 두었다. 문서 열기에서 사용자가 고른 파일을 읽고, 부서별 지표 근거표와 폭염 현장 점검의 미완료 인계표를 브라우저에서 XLSX로 작성한다.
 - JSZip 안에는 pako(MIT)가 함께 묶여 있다.
 - 이음오피스(Apache-2.0, https://github.com/pblsketch/openoffice)는 같은 한글 열기 엔진 rhwp 위에 만든 데스크톱 프로그램이다. 이 사이트는 그 앱의 코드를 가져다 쓰지 않고, 같은 오픈소스 부품을 브라우저용으로 쓴다. 형식 변환·편집·저장은 이음오피스 앱에서 한다.
 - 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다(rhwp 고지).

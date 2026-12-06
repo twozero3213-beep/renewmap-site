@@ -6,6 +6,7 @@
   const status = byId("deptStatus"), mapStatus = byId("deptMapStatus");
   const cards = byId("deptCards"), detail = byId("deptDetail");
   const rowFilter = byId("deptRowFilter");
+  const exportButton = byId("deptExport"), exportStatus = byId("deptExportStatus");
   const shade = byId("shade-plan"), form = byId("shadeForm");
   const shelter = byId("shelterGap");
   const walkStairs = byId("walkStairs");
@@ -16,6 +17,7 @@
   const efficiencyNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
   const showEfficiency = (value) => value > 0 && value < 0.001 ? "0.001 미만" : efficiencyNumber.format(value);
   let home, areas, boundary, renderVersion = 0, activeButton, activeCard, example = false;
+  let selection, partialView = false, writing = false;
 
   function element(tag, value) {
     const node = document.createElement(tag);
@@ -69,9 +71,7 @@
 
   function writeUrl(cardId, filterId) {
     const url = new URL(location.href);
-    url.search = new URLSearchParams({ view: role.value, area: region.value });
-    if (cardId) url.searchParams.set("card", cardId);
-    if (cardId === "overlap" && filterId && filterId !== "two") url.searchParams.set("fields", filterId);
+    url.search = model.cardQuery(role.value, region.value, cardId, filterId);
     if (anchorViews[url.hash] && !anchorViews[url.hash].includes(role.value)) url.hash = "";
     if (url.href !== location.href) history.replaceState(null, "", url);
   }
@@ -81,9 +81,28 @@
     return show(state.get("card"), false, state.get("fields"));
   }
 
+  async function loadCardData(view, area) {
+    const district = area !== model.city;
+    let paths;
+    if (view === "renewal") {
+      paths = { buildings: "dashboard.json", index: "national/index.json", vacant: "vacant_busan.json",
+        outlines: "bldg_outline/index.json", emd: district && "national/emd/" + area + ".json",
+        living: district && "national/living/" + area + ".json", glance: !district && "national/glance.json" };
+    } else if (view === "budget") {
+      paths = { budget: "national/budget.json", triage: "national/redev_triage.json", livingIndex: "national/living/index.json" };
+    } else if (view === "safety") {
+      paths = { catalog: "livability_busan.json" };
+    } else {
+      paths = { catalog: "livability_busan.json", living: district && "national/living/" + area + ".json",
+        livingIndex: "national/living/index.json", walkData: "national/walk_stairs.json" };
+    }
+    const resources = Object.entries(paths).filter(([, path]) => path);
+    const loaded = await Promise.all(resources.map(async ([key, path]) => [key, await get(path)]));
+    return { data: { home, ...Object.fromEntries(loaded) }, partial: loaded.some(([, value]) => !value) };
+  }
+
   function drawTable(card) {
-    const filter = card.filters?.find((item) => item.id === rowFilter.value);
-    const rows = filter ? filter.rows : card.rows || [];
+    const { filter, rows } = model.tableSelection(card, rowFilter.value);
     byId("deptDetailTable").hidden = !rows.length;
     byId("deptDetailCaption").textContent = card.label + (filter ? " · " + filter.label + " " + rows.length + "곳" : " 상세");
     byId("deptDetailHead").replaceChildren(...(rows.length ? [row(card.headers, true)] : []));
@@ -92,9 +111,32 @@
     byId("deptEmpty").hidden = !empty;
     byId("deptEmpty").textContent = empty ? "이 조건으로 확인된 행정동이 없습니다." : "";
     writeUrl(card.id, filter?.id);
+    const query = model.cardQuery(role.value, region.value, card.id, filter?.id);
+    selection = { department: model.viewNames[role.value], area: areas.get(region.value).name, card, filter, rows,
+      href: new URL("department.html?" + query + "#deptDetail", location.href).href };
+    query.set("from", "department");
+    byId("deptInquiry").href = "about.html?" + query + "#contact";
+    exportStatus.textContent = "";
   }
 
   rowFilter.addEventListener("change", () => drawTable(activeCard));
+
+  exportButton.addEventListener("click", async () => {
+    if (!selection || writing) return;
+    const chosen = selection;
+    writing = exportButton.disabled = true;
+    exportStatus.textContent = "선택한 지표의 근거표를 만들고 있습니다.";
+    try {
+      const XLSX = await window.loadRenewSheetJS();
+      if (chosen !== selection) return;
+      const book = window.departmentWorkbook(XLSX, { ...chosen, partial: partialView });
+      const suffix = chosen.filter ? "-" + chosen.filter.label : "";
+      XLSX.writeFile(book, ["리뉴맵", chosen.area, chosen.department, chosen.card.label + suffix].join("-") + ".xlsx", { compression: true });
+      exportStatus.textContent = "근거표를 만들었습니다. 상세 목록 " + chosen.rows.length + "행을 담았습니다.";
+    } catch {
+      if (chosen === selection) exportStatus.textContent = "근거표를 만들 수 없습니다. 연결 상태를 확인한 뒤 다시 눌러 주세요.";
+    } finally { writing = exportButton.disabled = false; }
+  });
 
   function showDetail(card, button, focus = true, filterId) {
     activeButton?.setAttribute("aria-pressed", "false");
@@ -139,7 +181,7 @@
     detail.hidden = true;
     activeButton.setAttribute("aria-pressed", "false");
     activeButton.focus();
-    activeButton = activeCard = null;
+    activeButton = activeCard = selection = null;
     writeUrl();
   });
 
@@ -163,7 +205,7 @@
     byId("deptRetry").hidden = true;
     status.textContent = area.name + " 공개자료를 불러오고 있습니다.";
     detail.hidden = true;
-    activeButton = activeCard = null;
+    activeButton = activeCard = selection = null;
     cards.replaceChildren();
     cards.setAttribute("aria-busy", "true");
     shade.hidden = !safety;
@@ -201,42 +243,24 @@
       model.districtBudget(area.code), model.triageLink(area.code),
     ] };
     byId("deptActions").replaceChildren(...actions[view].map(sourceLink));
-    let values, partial, shelterReady;
-    const district = area.code !== model.city;
-    if (safety) {
-      shelterReady = window.RenewShelterGap?.render(area.code, refreshSelection) || Promise.resolve(false);
-      const catalog = await get("livability_busan.json");
-      partial = !catalog;
-      values = model.safetyCards(home, catalog, area);
-    } else if (view === "renewal") {
-      const [buildings, index, emd, living, glance, vacant, outlines] = await Promise.all([
-        get("dashboard.json"), get("national/index.json"), district && get("national/emd/" + area.code + ".json"),
-        district && get("national/living/" + area.code + ".json"), !district && get("national/glance.json"), get("vacant_busan.json"),
-        get("bldg_outline/index.json"),
-      ]);
-      partial = !buildings || !index || !vacant || !outlines || (district ? !emd || !living : !glance);
-      values = model.renewalCards({ buildings, index, emd, living, glance, vacant, outlines }, area);
-    } else if (view === "budget") {
-      const [budget, triage, livingIndex] = await Promise.all([get("national/budget.json"), get("national/redev_triage.json"), get("national/living/index.json")]);
-      values = model.budgetCards({ budget, triage, livingIndex }, area);
-      partial = !budget || !triage || !livingIndex;
-    } else {
-      const [catalog, living, livingIndex, walkData] = await Promise.all([get("livability_busan.json"),
-        district && get("national/living/" + area.code + ".json"), get("national/living/index.json"), get("national/walk_stairs.json")]);
-      if (version !== renderVersion) return;
+    const shelterReady = safety && (window.RenewShelterGap?.render(area.code, refreshSelection) || Promise.resolve(false));
+    const loaded = await loadCardData(view, area.code);
+    if (version !== renderVersion) return;
+    const values = model.cardsFor(view, loaded.data, area);
+    let partial = loaded.partial;
+    if (walkViews.includes(view)) {
       walkStairs.hidden = false;
-      const walkReady = window.RenewWalkStairs?.render(area, walkData);
+      const walkReady = window.RenewWalkStairs?.render(area, loaded.data.walkData);
       const walkLink = element("a", "고령 보행사고와 계단 비교");
       // 지표 카드를 열어 주소가 바뀌어도 선택한 필터를 유지하도록 같은 문서 안에서 이동한다.
       walkLink.href = "#walkStairs";
       const walkAction = element("li");
       walkAction.append(walkLink);
       byId("deptActions").prepend(walkAction);
-      values = model.fieldWorkCards({ home, catalog, living, livingIndex }, area, view);
-      partial = !catalog || !livingIndex || (district && !living) || !walkReady;
+      partial ||= !walkReady;
     }
-    if (version !== renderVersion) return;
     cards.replaceChildren(...values.map(makeCard));
+    partialView = partial;
     cards.removeAttribute("aria-busy");
     const scopeLabel = area.name + " · " + role.selectedOptions[0].textContent + " 공개자료";
     status.textContent = scopeLabel +
@@ -246,6 +270,7 @@
     if (selected >= 0) showDetail(values[selected], cards.children[selected].firstElementChild, focus, filterId);
     else if (cardId) writeUrl();
     if (shelterReady && !(await shelterReady) && version === renderVersion) {
+      partialView = true;
       status.textContent = scopeLabel + " · 일부 자료를 불러오지 못했습니다.";
       byId("deptRetry").hidden = false;
     }
@@ -333,6 +358,7 @@
       return;
     }
     areas = new Map(home.areas.filter((area) => area.sido === "부산광역시").map((area) => [area.code, area]));
+    role.replaceChildren(...Object.entries(model.viewNames).map(([key, name]) => new Option(name, key)));
     const params = new URLSearchParams(location.search);
     const requestedView = params.get("view");
     role.value = [...role.options].some((option) => option.value === requestedView) ? requestedView :

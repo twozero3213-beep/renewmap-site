@@ -7,7 +7,7 @@
   const reportMonth = byId("month"), reportArea = byId("area");
   const target = actions.elements.target;
   const handoffOnly = byId("handoffOnly"), handoffFile = byId("handoffFile");
-  let exportSnapshot = null, sheetWriter = null, exporting = false;
+  let exportSnapshot = null, exporting = false;
   const localDay = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
   const actionLabels = { ...model.labels, source: "자료 갱신 확인", delayed: "자료 갱신 지연 확인" };
   const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
@@ -172,14 +172,7 @@
     exporting = handoffFile.disabled = true;
     status.textContent = "";
     try {
-      sheetWriter ||= new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "../vendor/office/xlsx.mini.min.js";
-        script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error());
-        script.onerror = () => { script.remove(); reject(new Error()); };
-        document.head.append(script);
-      }).catch((error) => { sheetWriter = null; throw error; });
-      const XLSX = await sheetWriter;
+      const XLSX = await window.loadRenewSheetJS();
       if (selected !== exportSnapshot) {
         status.textContent = "보고 범위가 바뀌었습니다. 선택한 범위를 확인한 뒤 다시 받아 주세요.";
         return;

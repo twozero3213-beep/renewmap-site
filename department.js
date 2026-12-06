@@ -8,6 +8,7 @@
   const fmt = (value) => number.format(value);
   const missing = "공개자료 없음";
   const city = "26";
+  const viewNames = Object.freeze({ renewal: "도시재생과", construction: "건설과", transport: "교통과", budget: "기획예산", safety: "재난안전과" });
   const explore = (area, query = "") => "explore.html" + query + "#map/21" + (area === city ? "" : "/" + area);
   const triageLink = (area) => ({ label: "정비 검토 3축 보기", href: "triage.html?sido=21" + (area === city ? "" : "&area=" + area) });
   const budgetHref = (area, theme) => "budget.html?sgg=" + area + "&theme=" + theme;
@@ -334,6 +335,40 @@
         { label: "쇠퇴 지표", href: budgetHref(g.code5, "renew") }]) }];
   }
 
+  function cardsFor(view, data, area) {
+    if (view === "renewal") return renewalCards(data, area);
+    if (view === "budget") return budgetCards(data, area);
+    if (view === "safety") return safetyCards(data.home, data.catalog, area);
+    return fieldWorkCards(data, area, view);
+  }
+
+  function cardQuery(view, area, card, fields) {
+    const query = new URLSearchParams({ view, area });
+    if (card) query.set("card", card);
+    if (card === "overlap" && fields && fields !== "two") query.set("fields", fields);
+    return query;
+  }
+
+  function tableSelection(card, fields) {
+    const filter = card.filters?.find((item) => item.id === fields) || card.filters?.[0];
+    return { filter, rows: filter ? filter.rows : card.rows || [] };
+  }
+
+  function inquiryContext(home, params) {
+    if (params.get("from") !== "department" || !Array.isArray(home?.areas)) return null;
+    const view = params.get("view");
+    const area = home.areas.find((item) => item.sido === "부산광역시" && item.code === params.get("area"));
+    if (!Object.hasOwn(viewNames, view) || !area) return null;
+    // 상담에는 이름과 공개 링크만 전달한다. 지표 데이터는 업무 화면에서 열 때 읽는다.
+    const card = cardsFor(view, { home }, area).find((item) => item.id === params.get("card"));
+    if (!card) return null;
+    const fields = params.get("fields");
+    const { filter } = tableSelection(card, fields);
+    if (fields !== null && fields !== filter?.id) return null;
+    return { department: viewNames[view], area: area.name, card: card.label, filter: filter?.label || "",
+      href: "department.html?" + cardQuery(view, area.code, card.id, filter?.id) + "#deptDetail" };
+  }
+
   function efficiency(values) {
     const { total, elder, child, cost, elderWeight, childWeight, radius } = values;
     if (![total, elder, child].every(Number.isSafeInteger) || total <= 0 || elder < 0 || child < 0 ||
@@ -353,5 +388,6 @@
     });
   }
 
-  return { city, explore, triageLink, districtBudget, fmt, safetyCards, renewalCards, fieldWorkCards, budgetCards, efficiency, compareEfficiency };
+  return { city, viewNames, explore, triageLink, districtBudget, fmt, safetyCards, renewalCards, fieldWorkCards, budgetCards,
+    cardsFor, cardQuery, tableSelection, inquiryContext, efficiency, compareEfficiency };
 });

@@ -62,6 +62,64 @@
   // 접수 서버가 있을 때만 보내기가 주 단추다. 없으면 HTML 그대로(문의 내용 복사가 주 단추, 메일 앱은 보조)
   if (endpoint) { submit.textContent = '문의 보내기'; submit.className = 'btn'; }
 
+  var departmentBox = form.querySelector('[data-department-inquiry]');
+  if (departmentBox) {
+    var params = new URLSearchParams(location.search);
+    if (params.get('from') === 'department') prepareDepartmentInquiry(departmentBox, params);
+  }
+
+  async function prepareDepartmentInquiry(box, params) {
+    var type = form.elements.type, message = form.elements.message;
+    var attach = box.querySelector('[data-attach-department]');
+    var edited = false, publicHref;
+    function editing() {
+      edited = true;
+      if (publicHref) attach.hidden = message.value.includes(publicHref);
+    }
+    message.addEventListener('input', editing);
+    type.addEventListener('change', editing);
+    var context;
+    try {
+      var response = await fetch('data/home_dashboard.json');
+      if (response.ok) context = window.RenewDepartment.inquiryContext(await response.json(), params);
+    } catch {
+      status.textContent = '공개 근거를 불러오지 못했습니다. 문의 내용은 직접 작성할 수 있습니다.';
+      return;
+    }
+    if (!context) {
+      status.textContent = '선택한 부서와 지표의 공개 근거를 확인할 수 없습니다. 문의 내용은 직접 작성할 수 있습니다.';
+      return;
+    }
+    var label = [context.area, context.department, context.card, context.filter].filter(Boolean).join(' · ');
+    var link = box.querySelector('[data-department-evidence]');
+    link.textContent = label;
+    link.href = context.href;
+    // 내려받은 초안에서도 공개 근거가 열리도록 사이트의 정식 주소를 사용한다.
+    publicHref = new URL(context.href, document.querySelector('link[rel="canonical"]').href).href;
+    var reference = label + '\n' + publicHref;
+    var departmentType = type.querySelector('[data-department-type]');
+    departmentType.hidden = false;
+    box.hidden = false;
+    function addReference() {
+      if (message.value.trim()) {
+        if (!message.value.includes(publicHref)) message.value += '\n\n' + reference;
+      } else {
+        message.value = '아래 지표의 원자료를 다시 대조하고 싶습니다. 확인할 항목, 추가확인 목록의 납품 범위와 비용을 알려 주세요.\n\n' + reference;
+      }
+      attach.hidden = true;
+    }
+    if (!edited && !message.value.trim() && type.selectedIndex === 0) {
+      type.value = departmentType.value;
+      addReference();
+    } else {
+      attach.hidden = message.value.includes(publicHref);
+    }
+    attach.addEventListener('click', function () {
+      addReference();
+      message.focus();
+    });
+  }
+
   document.querySelectorAll('[data-pilot-inquiry]').forEach(function (button) {
     button.addEventListener('click', function () {
       form.elements.type.value = '견적';

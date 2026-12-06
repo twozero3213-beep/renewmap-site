@@ -23,12 +23,14 @@
   <script defer src="site.js?v=20261122-r24"></script>
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script defer src="cellpack.js"></script>
-  <script defer src="department.js?v=20261130-workview"></script>
+  <script defer src="department.js?v=20261206-evidence"></script>
+  <script defer src="sheetjs-loader.js"></script>
+  <script defer src="department-file.js"></script>
   <script defer src="shelter-gap.js"></script>
   <script defer src="shelter-gap-app.js"></script>
   <script defer src="walk-stairs.js?v=20261130-fieldwork"></script>
   <script defer src="walk-stairs-app.js?v=20261130-workview"></script>
-  <script defer src="department-app.js?v=20261130-workview"></script>
+  <script defer src="department-app.js?v=20261206-evidence"></script>
 </head>
 <body class="department">
 <main class="wrap" id="main">
@@ -36,10 +38,7 @@
   <h1>부산 부서별 업무 보기</h1>
   <p>담당 업무와 구·군을 골라 공개자료를 확인하세요. 실제 부서 이름은 구·군마다 다를 수 있습니다.</p>
   <div class="dept-filters">
-    <label>부서 보기 <select id="deptRole" disabled>
-      <option value="renewal">도시재생과</option><option value="construction">건설과</option><option value="transport">교통과</option>
-      <option value="budget">기획예산</option><option value="safety">재난안전과</option>
-    </select></label>
+    <label>부서 보기 <select id="deptRole" disabled></select></label>
     <label>지역 <select id="deptArea" disabled></select></label>
   </div>
   <p id="deptStatus" class="dept-hint" role="status">부산 공개자료를 불러오고 있습니다.</p>
@@ -75,6 +74,12 @@
       <ul id="deptSourceLinks" class="dept-actions"></ul>
     </details>
     <label id="deptRowOptions" hidden>표에 표시할 행정동 <select id="deptRowFilter"></select></label>
+    <div class="dept-filters">
+      <button type="button" class="btn" id="deptExport">이 지표 근거표 받기(XLSX)</button>
+      <a class="btn ghost" id="deptInquiry" href="about.html#contact">이 지표의 검토 범위·견적 문의</a>
+    </div>
+    <p class="dept-hint">무료 엑셀에는 지금 본 값과 기준일이 남습니다. 공개 링크는 같은 조건의 최신 자료를 엽니다.</p>
+    <p class="dept-hint" id="deptExportStatus" role="status"></p>
     <p class="dept-hint" id="deptEmpty" role="status" hidden></p>
     <div class="dept-table" id="deptDetailTable" hidden>
       <table><caption id="deptDetailCaption">공개자료 상세</caption><thead id="deptDetailHead"></thead><tbody id="deptDetailRows"></tbody></table>
